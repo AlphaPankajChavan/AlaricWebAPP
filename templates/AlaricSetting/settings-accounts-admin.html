@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings-Personal Information</title>
+  <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+  <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'jquery/jquery.min.js' %}"></script>
+  <link rel="stylesheet" type="text/css" href="{% static 'assets/css/croppie.min.css' %}">
+  <script src="{% static 'assets/js/croppie.min.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'assets/css/custom.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+
+<body class="main-bgColor">
+  <section class="d-flex align-items-center justify-content-center min-vh-100">
+    <div class="container-fluid">
+      <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+        <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+          <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+          <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+        </div>
+    </div>
+
+    <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+        <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                style="color: white; font-size: 14px;">Someone is requesting access</span>
+            <div>
+                <button class="px-2 me-1"  id="denyButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                <button class="px-2 ms-1" id="allowButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+            </div>
+        </div>
+    </div>
+      <div class="row">
+        <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5 mb-5 ps-5 ">
+          <div class="leftnavbar">
+            <div class="leftNavbar-items-avatar">
+              <img src="{{ user_img }}" style="cursor: default;" />   <!-- made non-clickable -->
+            </div>
+            <div class="leftNavbar-items-home">
+              {% if device_type == 'vertix' %}
+              <a href="{% url 'home_ow1' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+              {% else %}
+              <a href="{% url 'home_ow2' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+              {% endif %}
+            </div>
+            <div class="leftNavbar-items-bulb">
+                {% if device_type == 'vertix' %}
+                <a href="{% url 'custom_presetOW1' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                {% else %}
+                <a href="{% url 'custom_presetOW2' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                {% endif %}
+            </div>
+            <div class="leftNavbar-items-user">
+                <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/off-user.svg' %}" role="button" /></a>
+            </div>
+            <div class="leftNavbar-items-settings">
+              <img src="{% static 'assets/images/active-setting.svg' %}" role="button" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-10 col-lg-11 col-md-9 col-sm-9 min-vh-100 d-flex justify-content-center">
+
+          <div class="row d-flex justify-content-center w-100">
+            <div class="col-lg-4 col-md-12 col-sm-12 mt-5">
+              <div class="my-2 d-flex align-items-center">
+                <div class="settings-topBtn">Settings</div>
+              </div>
+              <div class="position-relative">
+                <img src="{% static 'assets/images/search-icon.svg' %}" width="25" class="position-absolute top-25 ps-2">
+                <input type="text" placeholder="Search" class="form-control settings-input">
+              </div>
+
+
+<!--               <div class="mt-3">
+                <ul class="setting-navbar">
+                  <li class="liActive mt-3">
+                    <button class="navItem-btn navItemActive w-100" style="border: 1px solid white;">
+                      <div class="setting-navItem row w-100 align-items-center m-0">
+                        <div class="col-2 text-center">
+                          <img src="{{ user_img }}" class="img-fluid rounded-5">
+                        </div>
+                        <div class="text-start col-9 ps-0">
+                          <div class="text-white" style="font-size: 16px; verflow: hidden;
+                                                    text-overflow: ellipsis;
+                                                    white-space: nowrap;width: 50%">{{ profile.nickName }}</div>
+                          <div class="text-purple" style="font-size: 14px;">Admin</div>
+                        </div>
+                        <div class="col-1 p-0">
+                          <img src="{% static 'assets/images/gt-icon.svg' %}">
+                        </div>
+                      </div>
+                    </button>
+                  </li> -->
+
+              <div class="mt-3">
+                <ul class="setting-navbar">
+                  <li class="liActive mt-3">
+                  {% if admin == "True" %}
+                  <a href="{% url 'admin_account' %}">
+                    <button class="navItem-btn navItemActive w-100">
+                      <div class="setting-navItem row w-100 align-items-center m-0">
+                        <div class="col-2 text-center">
+                          <img src="{{ user_img }}" class="img-fluid rounded-5">
+                        </div>
+                        <div class="text-start col-9 ps-0">
+                          <div class="text-white" style="font-size: 16px; overflow: hidden;
+                          text-overflow: ellipsis; white-space: nowrap;width: 50%;">{{ profile.nickName }}</div>
+                          {% if admin == "True" %}
+                          <div class="text-purple" style="font-size: 14px;">Admin</div>
+                          {% endif %}
+                        </div>
+                        <div class="col-1 p-0">
+                          <img src="{% static 'assets/images/gt-icon.svg' %}">
+                        </div>
+                      </div>
+                    </button>
+                  </a>
+                  {% else %}
+                  <a href="{% url 'user_account' %}">
+                    <button class="navItem-btn navItemActive w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                            <div class="col-2 text-center">
+                                <img src="{{ user_img }}" class="img-fluid rounded-5">
+                            </div>
+                            <div class="text-start col-9 ps-0">
+                                <div class="text-white" style="font-size: 16px;">{{ profile.nickName }}</div>
+                                {% if admin == 'True' %}
+                                <div class="text-purple" style="font-size: 14px;">Admin</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-1 p-0">
+                                <img src="{% static 'assets/images/gt-icon.svg' %}">
+                            </div>
+                        </div>
+                    </button>
+                  </a>
+                  {% endif %}
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      {% if device_type == 'vertix' %}
+                        <a href="{% url 'sound_vertix' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Sound</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'sound_prymus' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Sound</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    {% endif %}
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      {% if device_type == 'vertix' %}
+                        <a href="{% url 'device_vertix' %}">
+                        <button class="navItem-btn w-100">
+                            <div class="setting-navItem row w-100 align-items-center m-0">
+                                <div class="col-11 text-start">
+                                    <div class="text-white">Device</div>
+                                </div>
+                                <div class="col-1 p-0">
+                                    <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                </div>
+                            </div>
+                        </button>
+					              </a>
+                        {% else %}
+                        <a href="{% url 'device_prymus' %}">
+                        <button class="navItem-btn w-100">
+                            <div class="setting-navItem row w-100 align-items-center m-0">
+                                <div class="col-11 text-start">
+                                    <div class="text-white">Device</div>
+                                </div>
+                                <div class="col-1 p-0">
+                                    <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                </div>
+                            </div>
+                        </button>
+                        </a>
+                        {% endif %}
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      <a href="{% url 'app' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">App</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      <a href="{% url 'help_support' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Help and Support</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    </div>
+                  </li>
+
+                  <li>
+                  <a href="{% url 'logout' %}">
+                    <button class="navItem-btn w-100">
+                      <div class="setting-navItem row w-100 align-items-center m-0">
+                        <div class="col-11 text-start">
+                          <div class="text-white" style="color: #CF6679 !important;">Sign Out</div>
+                        </div>
+                      </div>
+                    </button>
+                  </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-lg-7 col-md-12 col-sm-12 bg-grey p-4 rounded-4 mt-5 ms-3" style="height: 600px;">
+              <div class="bottomborder justify-content-between">
+                <h3 class="text-white mt-4" style="font-size: 24px;">Account</h3>
+                <!-- Delete Button -->
+                <button type="button" class="btn btn-danger w-25 delete-btn mt-4" id="getDeleteButton"
+                  data-bs-toggle="modal" data-bs-target="#deleteModal">
+                  Delete Account
+                </button>
+              </div>
+              <div class="d-flex align-items-center justify-content-between mt-4">
+                <button class="bg-purple text-white rounded-4 py-2 settings-subBtn" id="perInfo"
+                  style="font-size: 16px;">Edit Profile</button>
+                <button class="bg-lightgrey text-white rounded-4 py-2 settings-subBtn" id="manPro"
+                  style="font-size: 16px;">Manage Profiles</button>
+                <button class="bg-lightgrey text-white rounded-4 py-2 settings-subBtn" id="chanPass"
+                  style="font-size: 16px;">Change Password</button>
+              </div>
+
+              <!-- Modal -->
+              <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-fullscreen modal-dialog-right">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <div>
+                        <button type="button" class="btn-close btn-close-left mt-2" data-bs-dismiss="modal"
+                          aria-label="Close"></button>
+                        <h5 class="modal-title mt-5" id="deleteModalLabel" style="color: #7B46FF; font-size: 20px;">
+                          Delete Account</h5>
+                      </div>
+                      <div class="modal-body me-4" style="color: #595959; font-size: 14px; margin-top: 10%;">
+                        You will permanently lose all the paired devices and profiles linked to this account.
+                        <div>
+                          <input type="text" class="input-tag mt-4 w-100 py-2 px-4" placeholder="Confirm password" id="password" name="password">
+			                    <span class="error-message mt-1 ms-1" id="error-message" style="display:none; color:red">Please enter Password</span>
+                        </div>
+                      </div>
+
+                    </div>
+                    <div class="row px-3 w-100 position-absolute" style="bottom: 20px; left: 15px;">
+                      <div class="col-6 m-0">
+                        <button type="button" id="deleteAccount" class="btn btn-secondary w-100"
+                          style="background-color: #7B46FF; border: none;">Confirm</button>
+                      </div>
+                      <div class="col-6 m-0">
+                        <button type="button" class="btn btn-danger w-100" data-bs-dismiss="modal"
+                          style="background-color: white; color: black; border:1.5px solid #7B46FF;">Discard</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal -->
+              <div class="modal fade" id="deleteProfileModal" tabindex="-1" aria-labelledby="deleteModalLabel"
+                aria-hidden="true">
+                <form method="post">
+                  {% csrf_token %}
+                <div class="modal-dialog modal-fullscreen modal-dialog-right">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <div>
+                        <button type="button" class="btn-close btn-close-left" data-bs-dismiss="modal"
+                          aria-label="Close"></button>
+                        <h5 class="modal-title mt-5" id="deleteModalLabel" style="color: #7B46FF; font-size: 20px;">
+                          Delete
+                          Profile</h5>
+                      </div>
+                      <div class="modal-body me-4"
+                        style="color: #595959; font-size: 14px; margin-top: 10%; font-weight: bolder;">
+                        Are you sure you want to delete profile ?
+                        <div>
+                          <p class="p mt-4" style="font-weight: 100;">You will permanently lose all your presets and
+                            personal settings.</p>
+                        </div>
+                      </div>
+
+                    </div>
+		                <input type="hidden" id="profile-id-input" name="profile_id">
+                    <div class="row px-3 w-100 position-absolute" style="bottom: 20px; left: 15px;">
+                      <div class="col-6 m-0">
+                        <button type="button" id="confirmPasswordBTN" class="btn btn-secondary w-100" data-bs-dismiss="modal"
+                          style="background-color: #7B46FF; border: none;">Cancel</button>
+                      </div>
+                      <div class="col-6 m-0">
+                        <button type="submit" class="btn btn-danger w-100" id="deleteProfileBtn" data-bs-dismiss="modal" name="deleteprofile"
+                          style="background-color: white; color: #CF6679; border:1.5px solid #CF6679;">Delete</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+              </div>
+
+              <!-- Personal Information container start -->
+              <div id="perInfo-cont" class="settings-content">
+                <form class="needs-validation" method="post" novalidate>
+                  {% csrf_token %}
+                  <div class="d-flex align-items-center mt-5">
+                    <div class="d-flex align-items-center justify-content-center h-100 position-relative">
+                      <img class="position-relative rounded-50" src="{{ user_img }}" id="profilePic"
+                        height="75" width="75">
+                      <input type="hidden" id="base64Input" name="base64Input" value="">
+                      <button type="button" id="editImg-btn" style="all: unset;" class="position-absolute"><img
+                          src="{% static 'assets/images/edit-icon.svg' %}" type="button" data-bs-toggle="modal"
+                          data-bs-target="#profileModal" /></button>
+                      <div id="exclamation-mark" style="display: none;">!</div>
+                    </div>
+                    <div class="ms-3">
+                      <div class="dropdownMenu-text d-flex">
+                        <span id="ProfileName-span">{{ profile.nickName }}</span>
+                        <input type="text" value="{{ profile.nickName }}" name="nickname"
+                          class="form-control edit-input dropdownMenu-text px-0 border-0 bottomborder text-light d-none"
+                          id="edit-Name" pattern=".\S.*" minlength="2" maxlength="25">
+                        <img class="ms-3" src="{% static 'assets/images/greyEdit-icon.svg' %}" role="button" id="editField-btn">
+                      </div>
+                      <small class="dropdownMenu-subtext"></small>
+                    </div>
+                  </div>
+                  <div class="row mt-5 ms-1 me-1 d-flex align-items-center justify-content-center">
+                    <div class="col-lg-6 col-md-6 mb-4">
+                      <label for="edit-ProfilePin" class="form-label custom-label">Profile
+                        Pin</label>
+                      <div class="input-group position-relative has-validation">
+                        <!-- Input field is initially disabled -->
+                        {% if profile.pin == none or profile.pin == '' %}
+                        <input type="text" class="form-control edit-input border-0 bottomborder" id="edit-ProfilePin" name="pin"
+                          value="" placeholder="" maxlength="4" pattern="\d{4}" disabled>
+                        {% else %}
+                        <input type="text" class="form-control edit-input border-0 bottomborder" id="edit-ProfilePin" name="pin"
+                          value="{{ pin }}" maxlength="4" pattern="\d{4}" disabled>
+                        {% endif %}
+                        <!-- Image works as button -->
+                        <img class="position-absolute top-25 right-5" src="{% static 'assets/images/greyEdit-icon.svg' %}"
+                          id="editProfilePinBtn" role="button" />
+                        <div class="invalid-feedback">
+                          Please enter a 4-digit numeric pin.
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 mb-4 mt-3">
+                      <label for="edit-dob" class="form-label custom-label">Date of Birth</label>
+                      <div class="input-group position-relative has-validation">
+                        <input type="date" class="form-control edit-input border-0 bottomborder" id="edit-dob" name="dob"
+                          placeholder="{{ dob }}" value="{{ dob }}" onkeydown="return false">
+                      </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 mb-4">
+                      <label for="edit-email" class="form-label custom-label">Email<sup>*</sup></label>
+                      <div class="input-group position-relative has-validation">
+                        <input type="text" class="form-control edit-input border-0 bottomborder" id="edit-email"
+                          value="{{ email_id }}" disabled>
+                        {% comment %} <img class="position-absolute top-25 right-5" src="{% static 'assets/images/greyEdit-icon.svg' %}"
+                          id="editEmailBtn" role="button" /> {% endcomment %}
+                      </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 mb-4">
+                      <label for="edit-gender" class="form-label custom-label">Gender</label>
+                      <div class="input-group position-relative has-validation">
+                        <select class="form-select edit-input border-0 bottomborder" id="edit-gender" name="gender" >
+                          {% if profile.gender == '' %}
+                          <option value="" selected hidden>Select gender</option>
+                          {% else %}
+                          <option value="{{ profile.gender }}" selected hidden>{{ profile.gender }}</option>
+                          {% endif %}
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 mt-4 d-flex justify-content-start align-items-start px-5">
+                    <button class="btn w-50 me-2" id="save-button-profile" type="submit" name="updateProfile"
+                      style="background-color: #6200ea; color: white;">Save</button>
+                      <button class="btn w-50 ms-2" type="button" id="discard-button-profile"
+                      style="background-color: #000000; color: #CF6679; border: 1.5px solid #CF6679;"><a href="{% url 'admin_account' %}" style="color: #CF6679; text-decoration: none;">Discard</a></button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Manage profiles container start -->
+              <div class="row settings-content" id="manPro-cont" style="display: none;">
+                {% for pro in profile_list %}
+                <div class="col-lg-6 col-md-6 my-2 pb-4 pt-2 mt-5 profile-card" data-profile-id="{{ pro.userProfileID }}">
+                  <div class="d-flex align-items-center">
+                    <div>
+                      <img class="rounded-50" src="{{ pro.profilePhoto }}" height="75"
+                        width="75">
+                    </div>
+                    <div class="w-70 ms-3">
+                      <div class="dropdownMediscanu-text">
+                        <div class="text-truncate" style="overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;width: 90%; color:white;">
+                        {{ pro.nickName }}
+                        </div>
+                        {% comment %} <span style='color:white;'>{{ pro.nickName }}</span> {% endcomment %}
+                      </div>
+                      <small class="dropdownMenu-subtext"></small>
+                    </div>
+                    <div class="me-2">
+                      {% if pro.isAdmin == False %}
+                      <button class="delete-btn" data-bs-toggle="modal" data-profileid="{{ pro.userProfileID }}" data-bs-target="#deleteProfileModal">
+                        <img src="{% static 'assets/images/delete-icon.svg' %}">
+                      </button>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="bottomborder mx-auto mt-5"></div>
+                </div>
+                {% endfor %}
+               
+              </div>
+              <!-- Manage profiles container end -->
+
+              <!-- Change password container start -->
+              <div class="settings-content" style="display: none;" id="chanPass-cont">
+                <div class="row d-flex align-items-center justify-content-center mt-4 overflow-auto"
+                  style="height: 400px;">
+                  <div class="col-lg-9 col-md-9 mt-4 w-100">
+                    <form class="needs-validation" id="changePassForm" novalidate>
+                      <div class="mb-4">
+                        <label for="oldPass" class="form-label custom-label">Confirm Existing Password</label>
+                        <div class="input-group position-relative has-validation">
+                          <input type="password" class="form-control edit-input border-0 bottomborder py-2" id="oldPass"
+                            placeholder="Password" minlength="8" maxlength="15" name="old_passwordx" required>
+<!--                          <img class="position-absolute top-25 right-5" src="{% static 'assets/images/check-icon.svg' %}" />-->
+                          <!-- Eye Icon for Old Password -->
+                          <i class="fas fa-eye-slash toggle-password" data-target="oldPass"></i>
+                          <div class="invalid-feedback" id="oldpass-feedback" style="font-size: 10px;">
+                            Please enter existing password.
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mb-4">
+                        <label for="newPass" class="form-label custom-label">New Password</label>
+                        <div class="input-group position-relative has-validation">
+                          <input type="password" class="form-control edit-input border-0 bottomborder py-2" id="newPass"
+                            placeholder="Password" minlength="8" maxlength="15" name="new_password"
+                            pattern="^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$" required>
+                          <!-- Eye Icon for New Password -->
+                          <i class="fas fa-eye-slash toggle-password" data-target="newPass"></i>
+                          <div class="invalid-feedback" id="newPass-feedback" style="font-size: 10px;">
+                            Please enter new password.
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mb-4">
+                        <label for="confirmPass" class="form-label custom-label">Confirm Password</label>
+                        <div class="input-group position-relative has-validation">
+                          <input type="password" class="form-control edit-input border-0 bottomborder py-2" id="confirmPass"
+                            placeholder="Confirm Password" minlength="8" maxlength="15" name="conf_password" required>
+                          <!-- Eye Icon for Confirm Password -->
+                          <i class="fas fa-eye-slash toggle-password" data-target="confirmPass"></i>
+                          <div class="invalid-feedback" id="confpass-feedback" style="font-size: 10px;">
+                            Please enter confirm password.
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="d-flex mx-5 mt-3 mb-2">
+                        <button type="reset" class="btn btn-purple form-control mx-3">Cancel</button>
+                        <button type="submit" class=" btn btn-transparent form-control mx-3 p-0"
+                          id="submitButton" name="changePass">Confirm</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <!-- Change password container end -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Edit Profile Img Modal -->
+  <div class="modal" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <!-- Upload Photo div at the top, fixed -->
+          <div class="col-12 p-0" style="position: sticky; top: 0; z-index: 10;">
+            <input type="file" id="photo-upload" onclick="this.value=null;" hidden accept="image/*" />
+            <label for="photo-upload" role="button"
+              class="border-purple w-100 mt-3 d-flex flex-column align-items-center justify-content-center rounded-4"
+              style="border: none !important;">
+              <img src="{% static 'assets/images/Frame 427319783.svg' %}" />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-body modal-full-height p-0">
+          <div class="row m-0">
+            <!-- Vertically scrollable avatars list -->
+            <div class="col-12 p-0 d-flex flex-column align-items-center justify-content-start">
+              <div id="avatar-list" class="w-100 d-flex justify-content-center align-items-center flex-column"
+                style="overflow-y: scroll;">
+                <div class="card"><img src="{% static 'assets/images/avatar1.svg' %}" class="img-fluid" alt="Avatar 1"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar2.svg' %}" class="img-fluid" alt="Avatar 2"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar3.svg' %}" class="img-fluid" alt="Avatar 3"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar4.svg' %}" class="img-fluid" alt="Avatar 4"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar5.svg' %}" class="img-fluid" alt="Avatar 5"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar6.svg' %}" class="img-fluid" alt="Avatar 6"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar7.svg' %}" class="img-fluid" alt="Avatar 7"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar8.svg' %}" class="img-fluid" alt="Avatar 8"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar9.svg' %}" class="img-fluid" alt="Avatar 9"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar10.svg' %}" class="img-fluid" alt="Avatar 10"
+                    onclick="applyAvatar(this)" /></div>
+                <div class="card"><img src="{% static 'assets/images/avatar11.svg' %}" class="img-fluid" alt="Avatar 11"
+                    onclick="applyAvatar(this)" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Crop Image Modal -->
+  <div class="modal" id="editImgModal" tabindex="-1" aria-labelledby="editImgModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-right modal-full-height">
+      <div class="modal-content">
+        <div class="modal-header border-0 p-0 justify-content-start">
+          <button type="button" class="btn-close ms-3 mt-3" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-header justify-content-start border-bottom-0 mt-4">
+          <div class="modal-title modalLabel" id="editImgModalLabel" style="font-size: 20px;">Crop Avatar</div>
+        </div>
+        <div class="modal-body px-3 mt-1">
+          <div class="row h-100">
+            <div class="col-12 d-flex align-items-center justify-content-between align-items-center w-100 mt-4"
+              id="cropImgCont">
+              <div id="croppie-container" style="display: none; border: none;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="col-12 mt-4 d-flex justify-content-center align-items-center mb-4"
+            style="max-width: fit-content;">
+            <button class="btn btn-purple px-5 me-2" type="button" id="confirm-button">Confirm</button>
+            <button class="btn py-2 px-5 ms-2" type="button" id="discard-button" data-bs-dismiss="modal"
+              style="background-color: #ffffff; color: rgb(0, 0, 0); border: 1.5px solid #6200ea;">Discard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--Delete Profile Modal -->
+  <div class="modal" id="deleteProfileModal" tabindex="-1" aria-labelledby="deleteProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        
+          <div class="modal-header">
+            <h1 class="modal-title fs-5 text-purple" id="deleteProfileModalLabel">Delete Profile</h1>
+          </div>
+          <div class="modal-body text-purple ff-pb" style="color: black !important;">
+            Do you really want to delete this profile?
+          </div>
+          
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-purple p-1 px-3 py-1" data-bs-dismiss="modal" name="deleteProfile">Confirm</button>
+            <button type="button" class="btn btn-transparent p-1 px-3 py-1" style="border: 1.5px solid #C90000;"
+              data-bs-dismiss="modal">Cancel</button>
+          </div>
+      </div>
+    </div>
+  </div>
+  <link href="{% static 'assets/css/boxicons.min.css' %}" rel="stylesheet">
+  <script src="{% static 'assets/js/flickity.pkgd.min.js' %}"></script>
+  <script src="{% static 'assets/js/newProfile.js' %}"></script>
+  <script src="{% static 'assets/js/common.js' %}"></script>
+  <script>
+    document.getElementById('edit-ProfilePin').addEventListener('input', function (e) {
+      // Allow only digits and restrict input to exactly 4 digits
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const birthdayInput = document.getElementById('edit-dob');
+      const today = new Date();
+      
+      // Calculate the date 3 years ago
+      const maxDate = new Date();
+      maxDate.setFullYear(today.getFullYear() - 3);
+  
+      // Format the date as YYYY-MM-DD
+      const year = maxDate.getFullYear();
+      const month = String(maxDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+      const day = String(maxDate.getDate()).padStart(2, '0');
+  
+      // Set the max attribute of the input
+      birthdayInput.setAttribute('max', `${year}-${month}-${day}`);
+  });
+  </script>
+
+  <script>
+    // Get the delete buttons and add event listeners
+    document.querySelectorAll('.delete-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        // Get the profile ID from the clicked button's data-profileid attribute
+        var profileID = this.getAttribute('data-profileid');
+        
+        // Optionally, you can log the profile ID for debugging
+        //console.log("Selected Profile ID: " + profileID);
+
+        // Set the profileID in the modal if needed
+        document.getElementById('profile-id-input').value = profileID;
+      });
+    });
+
+    // Get elements
+    const profileNameSpan = document.getElementById("ProfileName-span");
+    const editNameInput = document.getElementById("edit-Name");
+    const editFieldBtn = document.getElementById("editField-btn");
+
+    // Handle click on the edit button (image)
+    editFieldBtn.addEventListener("click", function () {
+      // Show the input field and hide the span
+      profileNameSpan.classList.add("d-none");
+      editNameInput.classList.remove("d-none");
+      editNameInput.value = profileNameSpan.textContent.trim();  // Set current name in input
+      editNameInput.focus();  // Focus the input for editing
+
+      // Temporarily hide the edit button while editing
+      editFieldBtn.style.display = 'none';
+    });
+
+    // Handle focus out (blur) event when editing is done
+    editNameInput.addEventListener("blur", function () {
+      // Ensure the input field is not empty
+      const newName = editNameInput.value.trim();
+
+      if (newName !== "") {
+        profileNameSpan.textContent = newName;  // Update the span with the new name
+      } else {
+        // If input is empty, revert to the previous name
+        profileNameSpan.textContent = "{{ profile.nickName }}";  // or set a default value
+      }
+
+      // Show the span and hide the input field
+      profileNameSpan.classList.remove("d-none");
+      editNameInput.classList.add("d-none");
+
+      // Show the edit button again
+      editFieldBtn.style.display = 'inline-block';  // Ensure the button is displayed properly
+    });
+
+    // Handle "Enter" key to save changes when typing
+    editNameInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        editNameInput.blur();  // Trigger blur event to save changes
+      }
+    });
+
+    // Get the Profile Pin input and the image button
+    const profilePinInput = document.getElementById("edit-ProfilePin");
+    const editProfilePinBtn = document.getElementById("editProfilePinBtn");
+
+    // Add event listener to the image (to enable input)
+    editProfilePinBtn.addEventListener("click", function () {
+      profilePinInput.disabled = false;
+      profilePinInput.focus();
+    });
+
+    // Add event listener for 'Enter' keypress (to save changes)
+    profilePinInput.addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        profilePinInput.disabled = true;
+      }
+    });
+    // Function to convert an image to Base64
+    
+    var base64_g = "";
+    $(document).ready(function () {
+
+      //function to set selected image from upload photo on confirm button
+      $('#defaultConfirm-btn').on('click', function () {
+        const selectedCard = document.querySelector(".card.is-selected");
+        //console.log(selectedCard)
+        if (selectedCard) {
+          const img = selectedCard.children;
+          const imgSrc = img[0].src;
+          $('#profilePic').attr('src', imgSrc);
+
+          // Call the function to convert the image to Base64 of the selected image
+          convertImageToBase64(imgSrc, function (base64) {
+            $('#profilePic').css('border', 'none');
+            //console.log(base64_g);
+            $('#base64Input').val(base64_g);
+            $('#profileModal').modal('hide');
+            $('#exclamation-mark').hide();
+          });
+        }
+      });
+      function convertImageToBase64(imgSrc, callback) {
+        const canvas = document.createElement("canvas");
+        const img = new Image();
+        img.crossOrigin = "Anonymous";
+  
+        img.onload = function () {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, img.width, img.height);
+          const base64 = canvas.toDataURL("image/png");
+          base64_g = base64;
+          $('#base64Input').val(base64_g);
+          callback(base64);
+        };
+  
+        img.src = imgSrc;
+      }
+      
+    });
+  </script>
+
+  <script>
+    $(document).ready(function () {
+      //function to show respective div on accounts sub-btn
+      $('.settings-subBtn').on('click', function (e) {
+        const btnId = e.target.id;
+        $('.settings-subBtn').removeClass('bg-purple');
+        $('.settings-subBtn').addClass('bg-lightgrey');
+        $('.settings-content').hide();
+
+        $(`#${btnId}-cont`).show();
+        $(`#${btnId}`).removeClass('bg-lightgrey');
+        $(`#${btnId}`).addClass('bg-purple');
+      });
+
+      //function to make Username editable. start.
+      $('#editField-btn').on('click', function () {
+        $('#ProfileName-span').show();
+        $('#edit-Name').removeClass('d-none');
+        const end = $('#edit-Name').val().length;
+        $('#edit-Name')[0].setSelectionRange(end, end);
+        $('#edit-Name').focus();
+        $('#editField-btn').hide();
+      })
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Toggle visibility for each password field when clicking the eye icon
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+      const inputId = icon.getAttribute('data-target');
+      const input = document.getElementById(inputId);
+
+      if (!input) return;
+
+      icon.addEventListener('click', () => {
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+
+        // Toggle icon classes
+        icon.classList.toggle('fa-eye', isPassword);
+        icon.classList.toggle('fa-eye-slash', !isPassword);
+
+        // Force repaint in some browsers (esp. Chrome autofill bug)
+        input.style.display = 'none';
+        void input.offsetHeight;
+        input.style.display = '';
+      });
+
+      // Optional: Fix for initial autofill not triggering repaint
+      setTimeout(() => {
+        if (input.matches(':-webkit-autofill')) {
+          icon.style.display = 'none';
+          void icon.offsetHeight;
+          icon.style.display = '';
+        }
+      }, 300);
+    });
+
+      // Get form elements
+      const form = document.getElementById('changePassForm');
+      const newPasswordInput = document.getElementById('newPass');
+      const confirmPassInput = document.getElementById('confirmPass');
+      const oldPasswordInput = document.getElementById('oldPass');
+    
+      const newPasswordFeedback = document.getElementById('newPass-feedback');
+      const confirmPassFeedback = document.getElementById('confpass-feedback');
+      const oldPasswordFeedback = document.getElementById('oldpass-feedback');
+
+      const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+      const message = 'Minimum 8 characters with 1 uppercase letter, 1 lowercase letter, 1 digit, and 1 special character.'
+    
+      // Event listener for inputs to validate dynamically
+      newPasswordInput.addEventListener('input', function () {
+        if (newPasswordInput.value === '') {
+          newPasswordInput.setCustomValidity('Please enter a new password.');
+          newPasswordFeedback.textContent = 'Please enter a new password.';
+        }
+        else if (!passwordPattern.test(newPasswordInput.value))
+        {
+          newPasswordInput.setCustomValidity(message);
+          newPasswordFeedback.textContent = message;
+        }
+        else
+        {
+          newPasswordInput.setCustomValidity('');
+          newPasswordFeedback.textContent = '';
+        }
+      });
+    
+      confirmPassInput.addEventListener('input', function () {
+        if (confirmPassInput.value !== newPasswordInput.value) {
+          confirmPassInput.setCustomValidity('Passwords do not match.');
+          confirmPassFeedback.textContent = 'Passwords do not match.';
+        } else {
+          confirmPassInput.setCustomValidity('');
+          confirmPassFeedback.textContent = '';
+        }
+      });
+    
+      oldPasswordInput.addEventListener('input', function () {
+        if (oldPasswordInput.value === '') {
+          oldPasswordInput.setCustomValidity('Please enter your old password.');
+          oldPasswordFeedback.textContent = 'Please enter your old password.';
+        } else if (oldPasswordInput.value === newPasswordInput.value) {
+          newPasswordInput.setCustomValidity('Your new password cannot be the same as your old password.');
+          newPasswordFeedback.textContent = 'Your new password cannot be the same as your old password.';
+        } else {
+          oldPasswordInput.setCustomValidity('');
+          oldPasswordFeedback.textContent = '';
+        }
+      });
+    
+      // Form submission
+      form.addEventListener(
+        'submit',
+        function (event) {
+          event.preventDefault(); // Prevent default form submission
+    
+          // Trigger validity checks
+          newPasswordInput.dispatchEvent(new Event('input'));
+          confirmPassInput.dispatchEvent(new Event('input'));
+          oldPasswordInput.dispatchEvent(new Event('input'));
+    
+          // If the form is invalid, prevent submission
+          if (!form.checkValidity()) {
+            event.stopPropagation();
+            return;
+          }
+              $('#loader-section').show();
+              $.ajax({
+                  url: '{% url "admin_account" %}', // Django view to handle login
+                  type: 'POST',
+                  data: {
+                        old_passwordx: oldPasswordInput.value,
+                        new_password: newPasswordInput.value,
+                        confirm_password: confirmPassInput.value,
+                        changePass: 1,
+                        csrfmiddlewaretoken: '{{ csrf_token }}'
+                  },
+                  success: function(response) {
+                      //console.log(response)
+                      if (response.success) {
+                          window.location.href = '{% url "login" %}'; // Redirect on success
+                          //console.log("successfully logged in")
+                      } else {
+                          //console.log(response.message)
+                          $('#loader-section').hide();
+                          alert(response.message)
+                      }
+                  },
+                  error: function(xhr, status, error) {
+                      // In case of network error or server failure
+                      $('#loader-section').hide();
+                      alert('An error occurred while processing your request. Please try again.');
+                  }
+              });
+              //console.log('Form is valid. Submitting...');
+          })
+        });
+    
+  </script>
+
+  <script>
+    function convertImageToBase64(imgSrc, callback) {
+      const canvas = document.createElement("canvas");
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+
+      img.onload = function () {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, img.width, img.height);
+        const base64 = canvas.toDataURL("image/png");
+        base64_g = base64;
+        $('#base64Input').val(base64_g);
+        callback(base64);
+      };
+
+      img.src = imgSrc;
+    }    
+  
+    // function to set final avatar on select image tag
+    function applyAvatar(avatar) {
+      // Remove selection from other cards
+      document.querySelectorAll('#avatar-list .card').forEach(card => {
+        card.classList.remove('is-selected');
+      });
+
+      // Add selection class to the clicked card
+      avatar.parentElement.classList.add('is-selected');
+
+      var avatarSrc = avatar.src;
+      var profilePic = document.getElementById('profilePic');
+      profilePic.src = avatarSrc;
+
+      convertImageToBase64(avatarSrc, function (base64) {
+        $('#profilePic').css('border', 'none');
+        //console.log(base64_g);
+        $('#base64Input').val(base64_g);
+        $('#profileModal').modal('hide');
+        $('#exclamation-mark').hide();
+      });
+    }
+  </script>
+  <script>
+    deleteModal.addEventListener("hidden.bs.modal", function () {
+      // Clear the password input field and hide the error message
+      const passwordInput = document.getElementById("password");
+      const errorMessage = document.getElementById("error-message");
+  
+      passwordInput.value = ""; // Clear the input field
+      errorMessage.style.display = "none"; // Hide the error message
+    });
+    var confirmButton = document.getElementById("deleteAccount")
+    confirmButton.addEventListener('click', function () {
+      var password = document.getElementById("password").value
+      var url = "{% url 'delete_account'  %}";
+      const errorMessage = document.getElementById('error-message');
+      if (password == ''){
+        errorMessage.style.display = 'block';
+      }else{
+        errorMessage.style.display = 'none';
+      // Send AJAX request to the server
+      $.ajax({
+          type: 'POST',
+          url: url, 
+          data: {
+              'password': password,
+              'csrfmiddlewaretoken': '{{ csrf_token }}'
+          },
+          success: function(response) {
+            if (response.success){
+              window.location.href = '{% url "login" %}';              
+          } else{
+            alert(response.message)
+          }
+        }
+      });
+    }
+  });
+
+  var saveProfileBtn = document.getElementById("save-button-profile")
+  saveProfileBtn.addEventListener('click', function () {
+
+    function convertImageToBase64(imgSrc, callback) {
+      const canvas = document.createElement("canvas");
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+
+      img.onload = function () {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, img.width, img.height);
+        const base64 = canvas.toDataURL("image/png");
+        base64_g = base64;
+        $('#base64Input').val(base64_g);
+        callback(base64);
+      };
+
+      img.src = imgSrc;
+    } 
+    //debugger;
+    var profilePic = document.getElementById('profilePic');
+    avatarSrc = profilePic.src;
+    convertImageToBase64(avatarSrc, function (base64) {
+      //console.log(base64_g);
+      $('#base64Input').val(base64_g);
+    });
+
+  });
+  </script>
+
+  <script>
+$(document).ready(function () {
+    let selectedProfileId = null;
+
+    // Store profile ID when manage button clicked
+    $('#manPro-cont').on('click', function () {
+        selectedProfileId = $('#profile-id-input').val();
+    });
+
+    // On delete confirm
+    $('#deleteProfileBtn').on('click', function (e) {
+        e.preventDefault();  // Prevent form submission / page reload
+
+        const csrfToken = $('[name=csrfmiddlewaretoken]').val();
+
+        $.ajax({
+            type: 'POST',
+            url: '{% url "del_user_profile" %}',
+            contentType: 'application/json',
+            data: JSON.stringify({ profile_id: selectedProfileId }),
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            success: function (response) {
+                $('#deleteProfileModal').modal('hide'); // hide modal
+
+                // Remove profile card or update UI
+                $(`.profile-card[data-profile-id="${selectedProfileId}"]`).fadeOut(300, function () {
+    $(this).remove();
+});
+                console.log("Profile deleted");
+            },
+        });
+    });
+});
+  </script>
+
+  <script>
+    // Assign the logout URL from Django's URL template tag
+    var logoutUrl = "{% url 'logout' %}";
+    //console.log("Logout URL:", logoutUrl);
+  
+    // Example: Use sendBeacon when the window unloads
+    window.addEventListener('unload', function() {
+        localStorage.setItem('logoutUser',  "True");
+        // window.location.href = logoutUrl;
+      navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+      
+    });
+  </script>
+</body>
+
+</html>

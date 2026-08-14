@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings-App</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'jquery/jquery.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'assets/css/flickity.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'assets/css/croppie.min.css' %}">
+    <script src="{% static 'assets/js/croppie.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'assets/css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+
+<body class="main-bgColor">
+    <section class="d-flex align-items-center justify-content-center min-vh-100">
+        <div class="container-fluid">
+            <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+                <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+                  <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+                  <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+                </div>
+            </div>
+        
+            <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+                <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                        style="color: white; font-size: 14px;">Someone is requesting access</span>
+                    <div>
+                        <button class="px-2 me-1"  id="denyButton"
+                            style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                        <button class="px-2 ms-1" id="allowButton"
+                            style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5 mb-5 ps-5 ">
+                    <div class="leftnavbar">
+                        <div class="leftNavbar-items-avatar">
+                            <img src="{{ user_img }}" style="cursor: default;" />   <!-- made non-clickable -->
+                        </div>
+                        <div class="leftNavbar-items-home">
+                            {% if device_type == 'vertix' %}
+                            <a href="{% url 'home_ow1' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                            {% else %}
+                            <a href="{% url 'home_ow2' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                            {% endif %}
+                        </div>
+                        <div class="leftNavbar-items-bulb">
+                            {% if device_type == 'vertix' %}
+                            <a href="{% url 'custom_presetOW1' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                            {% else %}
+                            <a href="{% url 'custom_presetOW2' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                            {% endif %}
+                        </div>
+                        <div class="leftNavbar-items-user">
+                            <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/off-user.svg' %}" role="button" /></a>
+                        </div>
+                        <div class="leftNavbar-items-settings">
+                            <img src="{% static 'assets/images/active-setting.svg' %}" role="button" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-10 col-lg-11 col-md-9 col-sm-9 min-vh-100 d-flex justify-content-center">
+
+                    <div class="row d-flex justify-content-center w-100">
+                        <div class="col-lg-4 col-md-12 col-sm-12 mt-5">
+                            <div class="my-2 d-flex align-items-center">
+                                <div class="settings-topBtn">Settings</div>
+                            </div>
+                            <div class="position-relative">
+                                <img src="{% static 'assets/images/search-icon.svg' %}" width="25" class="position-absolute top-25 ps-2">
+                                <input type="text" placeholder="Search" class="form-control settings-input">
+                            </div>
+
+
+                            <div class="mt-3">
+                                <ul class="setting-navbar">
+                                    <li class="liActive mt-3">
+                                    {% if admin == "True" %}
+                                    <a href="{% url 'admin_account' %}">
+                                        <button class="navItem-btn navItemActive w-100">
+                                            <div class="setting-navItem row w-100 align-items-center m-0">
+                                                <div class="col-2 text-center">
+                                                    <img src="{{ user_img }}" class="img-fluid rounded-5">
+                                                </div>
+                                                <div class="text-start col-9 ps-0">
+                                                    <div class="text-white" style="font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;width: 50%;">
+                                                        {{profile.nickName}}</div>
+                                                    {% if admin == 'True' %}
+                                                    <div class="text-purple" style="font-size: 14px;">Admin</div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="col-1 p-0">
+                                                    <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </a>
+                                    {% else %}
+                                    <a href="{% url 'user_account' %}">
+                                        <button class="navItem-btn navItemActive w-100">
+                                            <div class="setting-navItem row w-100 align-items-center m-0">
+                                                <div class="col-2 text-center">
+                                                    <img src="{{ user_img }}" class="img-fluid rounded-5">
+                                                </div>
+                                                <div class="text-start col-9 ps-0">
+                                                    <div class="text-white" style="font-size: 16px;">{{profile.nickName}}</div>
+                                                    {% if admin == 'True' %}
+                                                    <div class="text-purple" style="font-size: 14px;">Admin</div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="col-1 p-0">
+                                                    <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </a>
+                                    {% endif %}
+                                    </li>
+
+                                    <li>
+                                        <div class="full-setting mt-3">
+                                            {% if device_type == 'vertix' %}
+                                            <a href="{% url 'sound_vertix' %}">
+                                            <button class="navItem-btn w-100">
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">Sound</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+                                            </a>
+                                            {% elif device_type == 'prymus' %}
+                                            <a href="{% url 'sound_prymus' %}">
+                                            <button class="navItem-btn w-100">
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">Sound</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+
+                                    <li>
+                                        <div class="full-setting mt-3">
+                                            {% if device_type == 'vertix' %}
+                                            <a href="{% url 'device_vertix' %}">
+                                            <button class="navItem-btn w-100">
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">Device</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+					                        </a>
+                                            {% else %}
+                                            <a href="{% url 'device_prymus' %}">
+                                            <button class="navItem-btn w-100">
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">Device</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+					                        </a>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+
+                                    <li>
+                                        <div class="full-setting mt-3">
+                                            <a href="{% url 'app' %}">
+                                            <button class="navItem-btn w-100" >
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">App</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </a>
+                                        </div>
+                                    </li>
+
+                                    <li>
+                                        <div class="full-setting mt-3">
+                                            <button class="navItem-btn w-100" style="border: 1px solid white;">
+                                                <div class="setting-navItem row w-100 align-items-center m-0">
+                                                    <div class="col-11 text-start">
+                                                        <div class="text-white">Help and Support</div>
+                                                    </div>
+                                                    <div class="col-1 p-0">
+                                                        <img src="{% static 'assets/images/gt-icon.svg' %}">
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </li>
+
+                                    <li>
+                                    <a href="{% url 'logout' %}">
+                                        <button class="navItem-btn w-100">
+                                            <div class="setting-navItem row w-100 align-items-center m-0">
+                                                <div class="col-11 text-start">
+                                                    <div class="text-white" style="color: #CF6679 !important;">Sign Out
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7 col-md-12 col-sm-12 bg-grey p-4 rounded-4 mt-5 ms-3"
+                            style="height: 600px;">
+                            <div class="bottomborder">
+                                <h3 class="text-white mt-5" style="font-size: 24px; font-weight: bold;">Help and Support</h3>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-center mt-4">
+                                <a href="https://alaricdesign.com/faq" target="_blank"
+                                    class="bg-lightgrey text-white rounded-4 py-2 settings-subBtn mx-4 w-100 text-center"
+                                    id="perInfo" style="font-size: 16px; text-decoration: none;">FAQ</a>
+                                <a href="https://alaricdesign.com/customer-support" target="_blank"
+                                    class="bg-lightgrey text-white rounded-4 py-2 settings-subBtn mx-4 w-100 text-center"
+                                    id="manPro" style="font-size: 16px; text-decoration: none;">Need support</a>
+                                <a href="{% url 'third_party_tools' %}" target="_blank"
+                                    class="bg-lightgrey text-white rounded-4 py-2 settings-subBtn mx-4 w-100 text-center"
+                                    id="manPro" style="font-size: 16px; text-decoration: none;">Third-party tools</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- loader Container start -->
+    <div id="loader-section" style="display: none;">
+        <div class="loader-container">
+            <div class="loader"></div>
+        </div>
+    </div>
+    <!-- loader Container end -->
+    <link href="{% static 'assets/css/boxicons.min.css' %}" rel="stylesheet">
+    <script src="{% static 'assets/js/common.js' %}"></script>
+    <script>
+        // Assign the logout URL from Django's URL template tag
+        var logoutUrl = "{% url 'logout' %}";
+        //console.log("Logout URL:", logoutUrl);
+      
+        // Example: Use sendBeacon when the window unloads
+        window.addEventListener('unload', function() {
+            localStorage.setItem('logoutUser',  "True");
+            //window.location.href = logoutUrl;
+          navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+          
+        });
+      </script>
+</body>
+</html>

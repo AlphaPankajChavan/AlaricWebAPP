@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings- Device vertix</title>
+  <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+  <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'jquery/jquery.min.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'assets/css/custom.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/settings.css' %}">
+  <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+
+<body class="main-bgColor">
+  <section class="d-flex align-items-center justify-content-center min-vh-100">
+    <div class="container-fluid">
+      <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+        <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+          <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+          <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+        </div>
+    </div>
+
+    <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+        <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                style="color: white; font-size: 14px;">Someone is requesting access</span>
+            <div>
+                <button class="px-2 me-1"  id="denyButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                <button class="px-2 ms-1" id="allowButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+            </div>
+        </div>
+    </div>
+      <div class="row">
+        <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5 mb-5 ps-5 ">
+          <div class="leftnavbar">
+            <div class="leftNavbar-items-avatar">
+              <img src="{{ user_img }}" role="button" />
+            </div>
+            <div class="leftNavbar-items-home">
+              {% if device_type == 'vertix' %}
+              <a href="{% url 'home_ow1' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+              {% else %}
+              <a href="{% url 'home_ow2' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+              {% endif %}
+            </div>
+            <div class="leftNavbar-items-bulb">
+                {% if device_type == 'vertix' %}
+                <a href="{% url 'custom_presetOW1' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                {% else %}
+                <a href="{% url 'custom_presetOW2' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                {% endif %}
+            </div>
+            <div class="leftNavbar-items-user">
+                <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/off-user.svg' %}" role="button" /></a>
+            </div>
+            <div class="leftNavbar-items-settings">
+                <img src="{% static 'assets/images/active-setting.svg' %}" role="button" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-10 col-lg-11 col-md-9 col-sm-9 min-vh-100 d-flex justify-content-center">
+
+          <div class="row d-flex justify-content-center w-100">
+            <div class="col-lg-4 col-md-12 col-sm-12 mt-5">
+              <div class="my-2 d-flex align-items-center">
+                <div class="settings-topBtn">Settings</div>
+              </div>
+              <div class="position-relative">
+                <img src="{% static 'assets/images/search-icon.svg' %}" width="25" class="position-absolute top-25 ps-2">
+                <input type="text" placeholder="Search" class="form-control settings-input">
+              </div>
+
+              <div class="mt-3">
+                <ul class="setting-navbar">
+                  <li class="liActive mt-3">
+                  {% if admin == "True" %}
+                  <a href="{% url 'admin_account' %}">
+                    <button class="navItem-btn navItemActive w-100">
+                      <div class="setting-navItem row w-100 align-items-center m-0">
+                        <div class="col-2 text-center">
+                          <img src="{{ user_img }}" class="img-fluid rounded-5">
+                        </div>
+                        <div class="text-start col-9 ps-0">
+                          <div class="text-white" style="font-size: 16px; overflow: hidden;
+                          text-overflow: ellipsis; white-space: nowrap;width: 50%;">{{ profile.nickName }}</div>
+                          {% if admin == "True" %}
+                          <div class="text-purple" style="font-size: 14px;">Admin</div>
+                          {% endif %}
+                        </div>
+                        <div class="col-1 p-0">
+                          <img src="{% static 'assets/images/gt-icon.svg' %}">
+                        </div>
+                      </div>
+                    </button>
+                  </a>
+                  {% else %}
+                  <a href="{% url 'user_account' %}">
+                    <button class="navItem-btn navItemActive w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                            <div class="col-2 text-center">
+                                <img src="{{ user_img }}" class="img-fluid rounded-5">
+                            </div>
+                            <div class="text-start col-9 ps-0">
+                                <div class="text-white" style="font-size: 16px;">{{ profile.nickName }}</div>
+                                {% if admin == 'True' %}
+                                <div class="text-purple" style="font-size: 14px;">Admin</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-1 p-0">
+                                <img src="{% static 'assets/images/gt-icon.svg' %}">
+                            </div>
+                        </div>
+                    </button>
+                  </a>
+                  {% endif %}
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      {% if device_type == 'vertix' %}
+                        <a href="{% url 'sound_vertix' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Sound</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    {% else %}
+                        <a href="{% url 'sound_prymus' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Sound</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    {% endif %}
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      <button class="navItem-btn w-100" style="border: 1px solid white;">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Device</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                     <a href="{% url 'app' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">App</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    </div>
+                  </li>
+
+                  <li>
+                    <div class="full-setting mt-3">
+                      <a href="{% url 'help_support' %}">
+                      <button class="navItem-btn w-100">
+                        <div class="setting-navItem row w-100 align-items-center m-0">
+                          <div class="col-11 text-start">
+                            <div class="text-white">Help and Support</div>
+                          </div>
+                          <div class="col-1 p-0">
+                            <img src="{% static 'assets/images/gt-icon.svg' %}">
+                          </div>
+                        </div>
+                      </button>
+                    </a>
+                    </div>
+                  </li>
+
+                  <li>
+                    <a href="{% url 'logout' %}">
+                    <button class="navItem-btn w-100">
+                      <div class="setting-navItem row w-100 align-items-center m-0">
+                        <div class="col-11 text-start">
+                          <div class="text-white" style="color: #CF6679 !important;">Sign Out</div>
+                        </div>
+                      </div>
+                    </button>
+                  </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="col-lg-7 col-md-12 col-sm-12 bg-grey p-4 rounded-4 mt-5 ms-3" style="height: 550px;">
+              <div class="bottomborder">
+                <h3 class="text-white mt-4" style="font-size: 24px; font-weight: bold;">Device</h3>
+              </div>
+              <div class="d-flex mt-5 align-items-center justify-content-start">
+<!--                <button class="bg-purple text-white rounded-4 py-2 w-50 mx-2 settings-subBtn" id="deviceCali"-->
+<!--                  style="font-size: 16px;">Device calibration</button>-->
+                {% if admin == "True" %}
+                <button class="bg-lightgrey text-white rounded-4 py-2 w-50 mx-2 settings-subBtn" id="facRes"
+                  style="font-size: 16px;">Factory Reset</button>
+                <button class="bg-lightgrey text-white rounded-4 py-2 w-50 mx-2 settings-subBtn" id="alerts"
+                  style="font-size: 16px;">Rename Device</button>
+                {% endif %}
+              </div>
+
+<!--              &lt;!&ndash; Device calibration container start &ndash;&gt;-->
+<!--              <div class="row overflow-auto w-100 device-content mt-5" id="deviceCali-cont" style="display: none;">-->
+<!--                <div class="mb-1 d-flex">-->
+<!--                  <div>-->
+<!--                    <h5 class="text-white" style="font-size: 16px !important;">Sensor calibration</h5>-->
+<!--                    <div class="plain-text fs-12">Multiple sensors on the device helps in averting any accidents.-->
+<!--                      Calibrate sensors when you modify the surroundings, for eg. relocating the product.-->
+<!--                    </div>-->
+<!--                    {% if state == 2 %}-->
+<!--                    <button class="bg-lightgrey text-white rounded-4 mt-3 py-2 w-25"-->
+<!--                      style="background-color: #7B46FF; opacity:5px; border: none !important; opacity:50%">Calibrate sensors</button>-->
+<!--                    {% else %}-->
+<!--                      <button type="button" class="bg-lightgrey text-white rounded-4 mt-3 py-2 w-25"-->
+<!--                      style="background-color: #7B46FF; border: none !important;" id="calSensor">Calibrate sensors</button>-->
+<!--                    {% endif %}-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              </div>-->
+
+              <!-- Factory reset container start -->
+              <div class="row overflow-auto w-100 device-content" id="facRes-cont" style="height: 380px;display: none;">
+                <div class="mb-1 d-flex align-items-center justify-content-center">
+                  <div>
+                    <h5 class="text-white">Factory Reset</h5>
+                    <div class="plain-text fs-12">This will result in the deletion of all presets and a complete device
+                      reset,
+                      restoring it to its original state. Confirm your password to reset.
+                    </div>
+                  </div>
+                </div>
+
+                <form class="needs-validation" >
+                  <div class="mb-4">
+                    <label for="confirmPass" class="form-label custom-label">Confirm Password</label>
+                    <div class="input-group position-relative has-validation">
+                      <input type="password" class="form-control edit-input border-0 bottomborder" id="confirmPass" name="password"
+                        placeholder="Confirm Password" required style="color: #595959 !important;">
+                      <div class="invalid-feedback">
+                        Please enter confirm password.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="factory-reset d-flex mt-4">
+                    <button type="reset" class="btn btn-purple form-control mt-2 mx-3">Cancel</button>
+                    <button type="button" class="submit form-control mx-3 mt-2 p-0" id="factoryreset" name="factoryreset">Confirm</button>
+                  </div>
+                </form>
+
+              </div>
+              <!-- Factory reset container end -->
+
+              <!-- Alerts container start -->
+              <div class="row device-content overflow-y-scroll" id="alerts-cont" style="height: 380px; display: none;">
+                <div class="mt-5 mb-3 pe-5 d-flex justify-content-between w-100">
+                  <form class="needs-validation" style="width: 100%;" novalidate>
+                    <!-- First input with edit button initially -->
+                    <div class="justify-content-between">
+                      {% for device in device_list %}
+                      <div class="device-item">
+                        <div class="d-flex align-items-center mb-4" style="justify-content: space-between;" data-device-id="{{ device.deviceID }}">
+                          <div class="input-group position-relative has-validation w-50" style="position: relative;">
+                            <input type="text" class="form-control edit-input2 border-0 bottomborder disabled-input" id="devicename"
+                              placeholder="{{ device.deviceName }}" required data-section="{{ forloop.counter }}" data-device-id="{{ device.deviceID }}" disabled>
+                            <img src="{% static 'assets/images/edit-device.svg' %}" alt="Edit" class="me-1 edit-btn" role="button"
+                              data-section="{{ forloop.counter }}">
+                          </div>
+                          {% if device.deviceTypeID == 1 %}
+                          <span class="station-name" style="right: 10%; color: #606060;">Vertix</span>
+                          {% elif device.deviceTypeID == 2 %}
+                          <span class="station-name" style="right: 10%; color: #606060;">Prymus</span>
+                          {% endif %}
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <!-- Alerts container end -->
+
+            </div>
+          </div>
+        </div>
+      </div>
+  </section>
+   <!-- Loader Container start -->
+   <div id="loader-section" style="display: none;">
+    <div class="loader-container">
+      <div class="loader"></div>
+    </div>
+  </div>
+  <script src="{% static 'assets/js/common.js' %}"></script>
+  <script>
+    $(document).ready(function () {
+      //function to show respective div on accounts sub-btn
+      $('.settings-subBtn').on('click', function (e) {
+        // Get the ID of the clicked button
+        const btnId = e.target.id;
+        $('.settings-subBtn').removeClass('bg-purple');
+        $('.settings-subBtn').addClass('bg-lightgrey');
+        // Hide all content containers
+        $('.device-content').hide();
+
+        // Show the content container corresponding to the clicked button
+        $(`#${btnId}-cont`).show();
+        $(`#${btnId}`).removeClass('bg-lightgrey');
+        $(`#${btnId}`).addClass('bg-purple');
+      });
+
+      //change active color for opening
+      $('.colorChecked').on('click', function () {
+        // Remove "active" class from all buttons with class "colorChecked"
+        $('.colorChecked').removeClass('active');
+        // Add "active" class to the clicked button
+        $(this).addClass('active');
+      });
+
+      //change active color for closing
+      $('.colorChecked-closing').on('click', function () {
+        // Remove "active" class from all buttons with class "colorChecked"
+        $('.colorChecked-closing').removeClass('active');
+        // Add "active" class to the clicked button
+        $(this).addClass('active');
+      });
+
+      //change active sound for opening
+      $('.soundBorder').on('click', function () {
+        // Remove "active" class from all buttons with class "colorChecked"
+        $('.soundBorder').removeClass('active');
+        // Add "active" class to the clicked button
+        $(this).addClass('active');
+      });
+
+      //change active sound for closing
+      $('.soundBorder-closing').on('click', function () {
+        // Remove "active" class from all buttons with class "colorChecked"
+        $('.soundBorder-closing').removeClass('active');
+        // Add "active" class to the clicked button
+        $(this).addClass('active');
+      });
+
+      //To play audio
+      $('#alert-btn').on('click', function () {
+        $('#myAudio')[0].play();
+      })
+    });
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Function to toggle between save/edit buttons
+      function toggleSaveEdit(section, enable = false) {
+        const editBtn = document.querySelector(`.edit-btn[data-section="${section}"]`);
+        const inputField = document.querySelector(`.form-control[data-section="${section}"]`);
+        const deviceContainer = editBtn.closest('.device-item'); // Get the container holding the device ID
+    
+        if (enable) {
+          // Enable input field
+          inputField.disabled = false;
+          inputField.classList.remove('disabled-input');
+    
+          // Create save and cancel buttons
+          const saveBtn = document.createElement('img');
+          saveBtn.src = "{% static 'assets/images/right.svg' %}";
+          saveBtn.alt = 'Save';
+          saveBtn.classList.add('ms-1', 'save-btn');
+          saveBtn.setAttribute('data-section', section);
+    
+          const cancelBtn = document.createElement('img');
+          cancelBtn.src = "{% static 'assets/images/wrong.svg' %}";
+          cancelBtn.alt = 'Cancel';
+          cancelBtn.classList.add('me-1', 'cancel-btn');
+          cancelBtn.setAttribute('data-section', section);
+    
+          // Replace edit button with save and cancel buttons
+          editBtn.parentNode.replaceChild(saveBtn, editBtn);
+          saveBtn.parentNode.insertBefore(cancelBtn, saveBtn);
+    
+          // Attach save and cancel button handlers
+          saveBtn.addEventListener('click', function () {
+            const deviceId = inputField.getAttribute('data-device-id'); // Get device ID
+            const newDeviceName = inputField.value; // Get new device name
+            //console.log(deviceId, newDeviceName)
+            if (!newDeviceName) {
+              alert("Please enter a new device name.");
+              return;
+            }
+            
+            // AJAX POST request to Django view
+            $.ajax({
+              url: '{% url "device_prymus" %}',
+              type: 'POST',
+              data: {
+                'device_id': deviceId,
+                'new_name': newDeviceName,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+              },
+              success: function(response) {
+                if (response.success) {
+                  alert("Device name updated successfully!");
+                  toggleSaveEdit(section, false); // Disable input on success
+                } else {
+                  alert("Failed to update device name.");
+                }
+              },
+              error: function(xhr, status, error) {
+                alert("An error occurred: " + error);
+              }
+            });
+          });
+
+          cancelBtn.addEventListener('click', function () {
+            inputField.disabled = true;
+            inputField.classList.add('disabled-input');
+            toggleSaveEdit(section, false); // Cancel and disable input
+          });
+        } else {
+          // Switch back to edit mode, disable input
+          inputField.disabled = true;
+          inputField.classList.add('disabled-input');
+
+          const saveBtn = document.querySelector(`.save-btn[data-section="${section}"]`);
+          const cancelBtn = document.querySelector(`.cancel-btn[data-section="${section}"]`);
+
+          // Remove save and cancel buttons and bring back edit button
+          const editBtnNew = document.createElement('img');
+          editBtnNew.src = "{% static 'assets/images/edit-device.svg' %}";
+          editBtnNew.alt = 'Edit';
+          editBtnNew.classList.add('me-1', 'edit-btn');
+          editBtnNew.setAttribute('data-section', section);
+
+          saveBtn.parentNode.replaceChild(editBtnNew, saveBtn);
+          cancelBtn.remove();
+    
+          // Reattach event listener for edit button
+          editBtnNew.addEventListener('click', function () {
+            toggleSaveEdit(section, true); // Enable input on edit
+          });
+        }
+      }
+    
+      // Initialize edit button listeners
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const section = this.getAttribute('data-section');
+          toggleSaveEdit(section, true); // Enable input for editing
+        });
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      var factoryResetBtn = document.getElementById("factoryreset")
+      factoryResetBtn.addEventListener('click', function () {
+          debugger;
+          // Collect form data
+          var password = $('#confirmPass').val();
+          var passwordInput = $('#confirmPass');
+          var invalidFeedback = passwordInput.siblings('.invalid-feedback');
+          if (!password){
+            event.preventDefault();
+            invalidFeedback.show();
+            return; // Stop form submission
+          } else {
+            invalidFeedback.hide();
+            // AJAX request to verify credentials
+            $.ajax({
+                url: '{% url "device_vertix" %}',
+                type: 'POST',
+                data: {
+                    'password': password,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                  //console.log(response)
+                    if (response.success) {
+                        window.location.href = '{% url "login" %}'; // Redirect on success
+                        //console.log("successfully factory reset")
+                    } else {
+                        //console.log(response.error)
+                        alert(response.message)
+                    }
+                }
+            });
+          }
+      });
+
+      // Camera calibration
+      var calCameraBtn = document.getElementById("calCamera");
+      var calSensorBtn = document.getElementById("calSensor");
+      var cal_camera = 0;
+      var cal_sensor = 0;
+      var startCall;
+      if (calCameraBtn) {  
+        calCameraBtn.addEventListener('click', function () {
+            debugger;
+            $('#loader-section').show();
+            cal_camera = 1;
+            pollingInterval = setInterval(sendData, 1000);
+            stopFlag = false;
+            requestCounter = 0;
+                
+        });
+      }
+
+      if (calSensorBtn) {
+        calSensorBtn.addEventListener('click', function () {
+          debugger;
+          $('#loader-section').show();
+          cal_sensor = 1;
+          pollingInterval = setInterval(sendData, 1000);
+          stopFlag = false;
+          requestCounter = 0;
+              
+        });
+      }
+
+      function sendData(){
+        if (stopFlag) {
+          clearInterval(startCall);
+          //console.log("Polling stopped after " + requestCounter + " requests.");
+          return;
+      }
+        $.ajax({
+          url: '{% url "calibration" %}',
+          type: 'POST',
+          data: {
+              'cal_camera': 1,
+              'csrfmiddlewaretoken': '{{ csrf_token }}'
+          },
+          success: function(response) {
+            requestCounter++;
+            //console.log(response)
+            if (response.stop_camera === false && cal_camera === 1 ) { // Stop after 10 requests
+              stopFlag = true;
+              $('#loader-section').hide();
+              cal_camera = 0;
+              //console.log("Stop condition met. Stopping polling.");
+            }
+          if (requestCounter >= 10 && cal_camera === 1) { // Stop after 10 requests
+            stopFlag = true;
+            cal_camera = 0;
+            $('#loader-section').hide();
+            alert("Enable to calibrate camera")
+          }
+          if (response.stop_sensor === false && cal_sensor === 1 ) { // Stop after 10 requests
+            stopFlag = true;
+            $('#loader-section').hide();
+            cal_sensor = 0;
+            //console.log("Stop condition met. Stopping polling.");
+          }
+        if (requestCounter >= 10 && cal_sensor === 1) { // Stop after 10 requests
+          stopFlag = true;
+          cal_sensor = 0;
+          $('#loader-section').hide();
+          alert("Enable to calibrate sensor")
+        }
+          }
+      });
+      }
+    });
+  </script>
+
+  <script>
+    // Assign the logout URL from Django's URL template tag
+    var logoutUrl = "{% url 'logout' %}";
+    //console.log("Logout URL:", logoutUrl);
+  
+    // Example: Use sendBeacon when the window unloads
+    window.addEventListener('unload', function() {
+        localStorage.setItem('logoutUser',  "True");
+        // window.location.href = logoutUrl;
+      navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+      
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preset Making 2</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/all-home.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+            <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+              <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+              <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+            </div>
+        </div>
+    
+        <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+            <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                    style="color: white; font-size: 14px;">Someone is requesting access</span>
+                <div>
+                    <button class="px-2 me-1"  id="denyButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                    <button class="px-2 ms-1" id="allowButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5 mb-5 ps-5">
+                <div class="leftnavbar">
+                    <div class="leftNavbar-items-avatar">
+                        <img src="{{ user_img }}" role="button" />
+                    </div>
+                    <div class="leftNavbar-items-home">
+                        {% if device_type == 'vertix' %}
+                        <a href="{% url 'home_ow1' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'home_ow2' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                    <div class="leftNavbar-items-bulb">
+                        <img src="{% static 'assets/images/active-bulb.svg' %}" role="button" />
+                    </div>
+                    <div class="leftNavbar-items-user">
+                        <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/off-user.svg' %}" role="button" /></a>
+                    </div>
+                    <div class="leftNavbar-items-settings">
+                        {% if admin == 'True' %}
+                        <a href="{% url 'admin_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'user_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-10 col-lg-10 col-md-9 col-sm-9 ms-4">
+                <div class="alert-new-fav d-flex align-items-center mt-4 d-none" id="alert-msg">
+                    <div class="alert-green p-2 mt-3 ms-4">
+                        <span class="px-3" style="color: green;">Please select any Strip</span>
+                    </div>
+                </div>
+                <div class="alert-new-fav d-flex align-items-center mt-4 d-none" id="alert-msg-pin">
+                    <div class="alert-green p-2 mt-3 ms-4">
+                        <span class="px-3" style="color: green;">Please select Pin</span>
+                    </div>
+                </div>
+                <div class="right-partition mt-4">
+                    <div class="main-content">
+                        <div class="row">
+                            <div class="lights-library mt-5 col-12 col-md-11 col-lg-4 col-sm-11">
+                                <h1 class="ms-4">Preset</h1>
+                                <div class="lights">
+                                    <div class="lights-heading">
+                                        <h1 class="ms-3 mt-2">Lights</h1>
+                                        <div class="lights-main d-flex align-items-center justify-content-center mt-3 me-4">
+                                            <div id="gradientLabel" class="" checked>Gradient</div>
+                                            <div class="form-check form-switch" style="margin-right: 40px;"> 
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" role="switch" id="flexSwitchCheckChecked" name="gradient"/>
+                                                    <span class="slider"></span>
+                                                </label> 
+                                            </div>
+                                            <div id="solidLabel">Solid</div>
+                                        </div>
+                                        <div class="row px-3">
+                                            <div class="lights-range mt-5 d-flex justify-content-center">
+                                                <div class="range-track">
+                                                    <div class="range-point start"></div>
+                                                    <div class="range-point middle"></div>
+                                                    <div class="range-point end"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="range-point-fav mt-5 d-flex justify-content-between ms-1 me-1">
+                                            <div class="range-point-1"></div>
+                                            <div class="range-point-2"></div>
+                                            <div class="range-point-3"></div>
+                                            <div class="range-point-4"></div>
+                                            <div class="range-point-5"></div>
+                                        </div>
+                                        <div class="lights-multirange mt-5 mb-3 d-flex justify-content-center align-items-center">
+                                            <div class="color-block color-1 d-flex justify-content-center align-items-center"
+                                                style="border-top-left-radius: 50px; border-bottom-left-radius: 50px;">
+                                            </div>
+                                            <div class="color-block color-2"></div>
+                                            <div class="color-block color-3"></div>
+                                            <div class="color-block color-4"></div>
+                                            <div class="color-block color-5"></div>
+                                            <div class="color-block color-6"></div>
+                                            <div class="color-block color-7"></div>
+                                            <div class="color-block color-8"></div>
+                                            <div class="color-block color-9"></div>
+                                            <div class="color-block color-10"></div>
+                                            <div class="color-block color-11"></div>
+                                            <div class="color-block color-12"></div>
+                                            <div class="color-block color-13"></div>
+                                            <div class="color-block color-14"></div>
+                                            <div class="color-block color-15"></div>
+                                            <div class="color-block color-16"></div>
+                                            <div class="color-block color-17"></div>
+                                            <div class="color-block color-18"></div>
+                                            <div class="color-block color-19"></div>
+                                            <div class="color-block color-20"></div>
+                                            <div class="color-block color-21"></div>
+                                            <div class="color-block color-22"
+                                                style="border-top-right-radius: 50px; border-bottom-right-radius: 50px;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lights-library col-12 col-md-12 col-lg-8 col-sm-12">
+                                <div class="image-container mx-5" id="external">
+
+                                    <div
+                                        class="d-flex justify-content-center col-12 col-lg-12 col-md-12 col-sm-12 mt-5" style="height: 75px;">
+                                        <!-- Center Button -->
+                                        <div class="center-buttons d-flex justify-content-center gap-8" >
+<!--                                            <div class="center-buttons">-->
+                                                <button class="stripBtn" id="08">Center<br>Top</button>
+                                                <button class="stripBtn" id="07">Center<br> Middle</button>
+                                                <button class="stripBtn" id="06">Center<br> Bottom</button>
+<!--                                            </div>-->
+                                        </div>
+                                    </div>
+
+                                    <div class="row justify-content-center" style="height: 400px">
+                                        <!-- Left Buttons -->
+                                        <div class="left-buttons col-3 col-lg-2 col-md-3 mt-5">
+                                            <button class="stripBtn" id="05">Left<br>Top</button>
+                                            <button class="stripBtn" id="04">Left<br> Middle</button>
+                                            <button class="stripBtn" id="01">Left<br> Bottom</button>
+                                        </div>
+
+                                        <!-- Image -->
+                                        <div class="col-6 col-lg-8 col-md-6 d-flex justify-content-center">
+                                            <img id="mainImage" src="{% static 'assets/images/1w2 keyshot file 3.svg' %}" alt="">
+                                        </div>
+                                        <!-- Right Buttons -->
+                                        <div class="right-buttons col-3 col-lg-2 col-md-3 mt-5">
+                                            <button class="stripBtn" id="13">Right<br> Top</button>
+                                            <button class="stripBtn" id="12">Right<br> Middle</button>
+                                            <button class="stripBtn" id="09">Right<br> Bottom</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="image-container mx-5 d-none" id="internal">
+                                    <div class="center-buttons row justify-content-center mt-5" style="height: 75px;">
+                                      
+                                
+                                    </div>
+                                    <div class="row justify-content-center" style="height: 400px;">
+                                        <!-- Left Buttons -->
+                                        <div class="left-buttons col-3 col-lg-2 col-md-3 mt-5">
+                                            <button  class="stripBtn"id="03" class="mt-5">Left<br>Top</button>
+                                            <button class="stripBtn" id="02" class="mt-5">Left<br> Bottom</button>
+                                        </div>
+                                        <!-- Image -->
+                                        <div class="col-6 col-lg-8 col-md-6 d-flex justify-content-center">
+                                            <img id="mainImage" class="mt-3" src="{% static 'assets/images/asasas.svg' %}" alt="">
+                                        </div>
+                                        <!-- Right Buttons -->
+                                        <div class="right-buttons col-3 col-lg-2 col-md-3 mt-5">
+                                            <button class="stripBtn" id="11" class="mt-5">Right<br> Top</button>
+                                            <button class="stripBtn" id="10" class="mt-5">Right<br> Bottom</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            <div class="change-button d-flex align-items-center justify-content-center mt-5">
+                                <button class="me-4 mt-5" id="toggleButton">
+                                    <img id="changeStrips" src="{% static 'assets/images/internal button.svg' %}" alt="" role="button">
+                                </button>
+                            </div>
+                            <div class="save-button d-flex align-items-center justify-content-center mt-3">
+                                <button type="submit" class="btn btn-primary" id="getSaveButton">Save Preset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Basic Popup Modal -->
+    <div id="basicModal" class="modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-start pt-0 mb-5">
+                    <h5 class="modal-title mb-3 mt-4">New Preset</h5>
+                    <input type="text" id="input-preset-name" class="form-control mb-1" placeholder="Name your Preset" name="preset_name">
+
+                    <span class="error-message" id="error-message" style="display: none;">Please enter the Preset Name</span>
+
+                    <input value="{{ my_data_json|escapejs }}" id="presetdata" name="preset_data" hidden>
+                    
+                </div>
+                <div class="modal-footer border-0 justify-content-start px-4 mb-4">
+                    <button type="submit" id="confirmButton"  class="btn btn-primary">Confirm</button>
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Discard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Basic Popup Modal1 -->
+    <div id="basicModal1" class="modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+                <div class="modal-body1 text-start pt-0">
+                    <h5 class="modal-title">Save</h5>
+                </div>
+                <input value="{{ my_data_json|escapejs }}" id="editdata" name="edit_data" hidden>
+                <input value="{{ presetid }}" id="presetid" name="presetid" hidden>
+                <div class="modal-footer1 border-0 justify-content-center align-items-center p-0 mt-2">
+                    <button type="button" class="btn btn-primary me-2" id="new_preset" name="new_preset">New Preset</button>
+                    <button id="confirmButtonOverwrite" type="submit" class="btn btn-outline-primary" name="overwrite">Overwrite</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- loader Container start -->
+    <div id="loader-section" style="display: none;">
+        <div class="loader-container">
+          <div class="loader"></div>
+        </div>
+      </div>
+    <!-- Image display and background blur -->
+    <div id="imageContainer"
+        style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:1050;">
+        <img src="{% static 'assets/images/g-pay.svg' %}" alt="G-Pay Image">
+    </div>
+    <div id="overlay"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1040;">
+    </div>
+    <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'jquery/jquery.min.js' %}"></script>
+   <script>
+        var newPreset = 0
+        var edit = "{{ edit }}";
+        var strips = {};  // Store settings for each strip
+        document.addEventListener('DOMContentLoaded', function () {
+            const gradientInput = document.getElementById('flexSwitchCheckChecked');  // gradient input
+            const rangePoints = document.querySelectorAll('.range-point'); // colors 
+            const colorBlocks = document.querySelectorAll('.color-block'); // color bar
+            var rangeTrack = document.querySelector('.range-track'); // actual track(start middle end)
+            const recentColors = document.querySelectorAll('.range-point-fav div');  // recent colors on block
+            const lightsLibraryButtons = document.querySelectorAll('.lights-library button');  // all buttons
+            let selectedColors = {
+                start: 'rgb(000, 000, 000)',
+                middle: 'rgb(000, 000, 000)',
+                end: 'rgb(000, 000, 000)'
+            };
+            var defSelectedcolors = {
+                start: 'rgb(255, 55, 55)',
+                middle: 'rgb(255,122,0)',
+                end: 'rgb(255,214,0)'
+            }
+            let activeRangePoint = null;
+            let lastSelectedColor = 'rgb(000, 000, 000)';
+            var activeButtons = [];
+            var newActive = [];        
+            let activeStripId = null;
+
+            const randomColors = ['#FF3D00', '#FFB800', '#FFB800', '#00C2FF', '#FF00F5'];
+            applyRandomColors();
+            updateRangePoints();
+            //gradientInput.addEventListener('change', updateRangePoints); // toggle between gradient and solid
+            gradientInput.addEventListener('change', function () {
+                const isGradient = gradientInput.checked;
+                if (!isGradient) {
+                    //console.log('Gradient mode enabled.');
+                    rangePoints.forEach(point => point.classList.remove('hidden'));
+                    applyGradient(
+                        selectedColors.start,
+                        selectedColors.middle,
+                        selectedColors.end
+                    );
+                } else {
+                    rangePoints.forEach(point => point.classList.add('hidden'));
+                    rangeTrack.style.backgroundColor = `linear-gradient(to right, ${selectedColors.start}, ${selectedColors.middle}, ${selectedColors.end})`;
+                    //console.log('Solid mode enabled.');
+                    //applySolidColor(selectedColors.start);
+                }
+            });
+            function shuffleColors(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function applyRandomColors() {
+                const shuffledColors = shuffleColors([...randomColors]);
+                recentColors.forEach((recent, index) => {
+                    recent.style.backgroundColor = shuffledColors[index];
+                });
+            }
+
+            function updateRangePoints() {
+                if (gradientInput.checked) { // Solid mode
+                    rangePoints.forEach(point => point.classList.add('hidden'));
+                    applySolidColor(defSelectedcolors.start);
+                    rangeTrack.style.backgroundColor = 'red';
+                } else { // Gradient mode
+                    rangePoints.forEach(point => point.classList.remove('hidden'));
+                    applyGradient(defSelectedcolors.start, defSelectedcolors.middle, defSelectedcolors.end);
+                    rangeTrack.style.backgroundImage = `linear-gradient(to right, rgb(255, 55, 55), rgb(255,122,0), rgb(255,214,0))`;
+                }    
+                //console.log('def============', defSelectedcolors)
+                //console.log("select colors=====", selectedColors)
+            }
+
+            function applySolidColor(color) {
+                rangeTrack.style.backgroundColor = color;
+                rangeTrack.style.backgroundImage = '';
+            }
+            
+            function applyGradient(startColor, middleColor, endColor) {
+                const rangePoints = {
+                    start: document.querySelector('.range-point.start'),
+                    middle: document.querySelector('.range-point.middle'),
+                    end: document.querySelector('.range-point.end')
+                };
+                //console.log(startColor, middleColor, endColor, "dddddddddddd")
+            
+                // Check and apply color for each range point
+                if (startColor !== 'rgb(000, 000, 000)' && rangePoints.start) {
+                    rangePoints.start.style.backgroundColor = startColor;
+                } else {
+                    //console.log('Start color is black, not changing.');
+                    startColor = defSelectedcolors.start;
+                }
+            
+                if (middleColor !== 'rgb(000, 000, 000)' && rangePoints.middle) {
+                    rangePoints.middle.style.backgroundColor = middleColor;
+                } else {
+                    middleColor = defSelectedcolors.middle;
+                    //console.log('Middle color is black, not changing.');
+                }
+            
+                if (endColor !== 'rgb(000, 000, 000)' && rangePoints.end) {
+                    rangePoints.end.style.backgroundColor = endColor;
+                } else {
+                    //console.log('End color is black, not changing.');
+                    endColor = defSelectedcolors.end;
+                }
+            
+                // Update the gradient on the range track
+                rangeTrack.style.backgroundImage = `linear-gradient(to right, ${startColor}, ${middleColor}, ${endColor})`;
+                rangeTrack.style.backgroundColor = '';
+            }
+            
+
+            colorBlocks.forEach(block => {
+                block.addEventListener('click', function () {
+                colorBlocks.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectColor(window.getComputedStyle(this).backgroundColor);
+                //console.log("colors range point:", window.getComputedStyle(this).backgroundColor)
+                addRecentColor(window.getComputedStyle(this).backgroundColor);
+                //console.log("fav changed")
+            });
+        });
+
+        recentColors.forEach(recent => {
+                recent.addEventListener('click', function () {
+                colorBlocks.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectColor(this.style.backgroundColor);
+            });
+        });
+
+        rangePoints.forEach(point => {
+            point.addEventListener('click', function () {
+                    activeRangePoint = point.classList.contains('start') ? 'start' :
+                    point.classList.contains('middle') ? 'middle' : 'end';
+                rangePoints.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');               
+                //selectColor('rgb(000, 000, 000)');
+                //console.log("range point selected")
+            });
+        });
+
+            function toggleMode() {
+                const internal = document.getElementById("internal");
+                const external = document.getElementById("external");
+                const changestrips = document.getElementById("changeStrips");
+
+                if (internal.classList.contains('d-none')) {
+                    internal.classList.remove('d-none');
+                    external.classList.add('d-none');
+                    changestrips.src = "{% static 'assets/images/external button.svg' %}"   // exterior
+                }
+                else {
+                    internal.classList.add('d-none');
+                    external.classList.remove('d-none');
+                    changestrips.src = "{% static 'assets/images/internal button.svg' %}"   // interior
+                }
+            }
+            //Event listeners for both the button and the image
+            document.getElementById('toggleButton').addEventListener('click', toggleMode);
+
+            function selectColor(color) {
+                // START - Updated to check if any light button is active
+                if (activeButtons.length === 0 && newActive.length === 0) {
+                    let alert = document.getElementById("alert-msg");
+                    alert.classList.remove("d-none");
+                    setTimeout(() => {
+                        alert.classList.add("d-none");
+                    }, 3000);
+                    return;
+                }
+
+                // START - Check if any range point is active
+                if (!gradientInput.checked && !activeRangePoint) {
+                    let alert2 = document.getElementById("alert-msg-pin");
+                    alert2.classList.remove("d-none");
+                    setTimeout(() => {
+                        alert2.classList.add("d-none");
+                    }, 2000);
+                    return;
+                }
+                // END - Check if any range point is active
+                lastSelectedColor = color;
+                if (gradientInput.checked) {
+                    selectedColors.start = lastSelectedColor;
+                    selectedColors.middle = lastSelectedColor;
+                    selectedColors.end = lastSelectedColor;
+                    applySolidColor(lastSelectedColor);
+                } else if (activeRangePoint) {
+                    if (activeRangePoint === 'start') {
+                        selectedColors.start = lastSelectedColor;
+                    } else if (activeRangePoint === 'middle') {
+                        selectedColors.middle = lastSelectedColor;
+                    } else if (activeRangePoint === 'end') {
+                        selectedColors.end = lastSelectedColor;
+                    }
+                    applyGradient(selectedColors.start, selectedColors.middle, selectedColors.end);
+                    updateRangePointColor(activeRangePoint, lastSelectedColor);
+                }
+
+                newActive.forEach((button) => {
+                    activeID = button.id
+                    if (!strips[activeID]) {
+                        // Initialize with default colors and settings
+                        strips[activeID] = {
+                            markerColors: {
+                                start: 'rgb(000, 000, 000)', 
+                                middle: 'rgb(000, 000, 000)', 
+                                end: 'rgb(000, 000, 000)'
+                            },
+                            brightness: "04",
+                            effect: "01",
+                            gradient: $('input[name="gradient"]').is(':checked')
+                        };
+                    }
+                    activeButtons.push(button);
+                    newActive = newActive.filter(b => b !== button);
+                });
+
+                if (activeStripId) {
+                    strips[activeStripId].markerColors = { ...selectedColors };
+                }
+                //console.log("Strips=====", selectedColors)
+            }
+
+            function updateRangePointColor(point, color) {
+                const rangePoint = document.querySelector(`.range-point.${point}`);
+                if (rangePoint) {
+                    rangePoint.style.backgroundColor = color;
+                }
+                //console.log(rangePoint, "eeeeeeeeeeeee")
+            }
+
+            function addRecentColor(color) {
+                const previousColor = recentColors[0].style.backgroundColor            
+                if (color !== previousColor){
+                    for (let i = recentColors.length - 1; i > 0; i--) {
+                        recentColors[i].style.backgroundColor = recentColors[i - 1].style.backgroundColor;
+                    }
+                    recentColors[0].style.backgroundColor = color;
+                }
+                const favColors = Array.from(recentColors).map(block => block.style.backgroundColor);            
+            }
+
+            // When a strip button is deselected, retain the last colors applied to it
+            function updateActiveStripSettings() {
+                if (activeStripId) {
+                    strips[activeStripId].markerColors = { ...selectedColors };
+                    strips[activeStripId].brightness = "04";
+                    strips[activeStripId].effect = "01";
+                    strips[activeStripId].gradient = $('input[name="gradient"]').is(':checked');
+                }
+            }
+
+            $('.stripBtn').on('click', function () {
+                const button = $(this);
+                activeStripId = button.attr('id');
+
+                const isActive = this.classList.contains('active');
+                if (isActive) {
+                    //updateActiveStripSettings();
+                    this.classList.remove('active');
+                    activeButtons = activeButtons.filter(b => b !== this);
+                    newActive = newActive.filter(b => b !== this);                        
+                    //console.log(" deactivated strip = ", this)
+                } else {
+                    this.classList.add('active');
+                    //activeButtons.push(this);
+                    newActive.push(this);
+                    // Get the ID of the clicked button (strip ID)n pranita
+                    const button = $(this);
+                    activeStripId = button.attr('id');
+                    if (!gradientInput.checked) { // Gradient mode
+                        const gradient = `linear-gradient(to right, ${selectedColors.start}, ${selectedColors.middle}, ${selectedColors.end})`;
+                    } 
+                }
+                //console.log('active==', activeButtons)
+                //console.log('---', newActive)
+                
+            });
+
+            function applyRecentColorsToActiveStrips() {                
+                // Iterate over all active buttons
+                activeButtons.forEach(button => {
+                    const stripId = button.id;        
+                    // Check if the strip exists in the strips dictionary
+                    if (strips[stripId]) {
+                        // Update the strip's colors with recent colors
+                        if (!gradientInput.checked) { // Gradient mode
+                            const gradient = `linear-gradient(to right, ${selectedColors.start}, ${selectedColors.middle}, ${selectedColors.end})`;
+                            // Apply the recent colors to the strip's settings
+                            strips[stripId].markerColors.start = selectedColors.start;
+                            strips[stripId].markerColors.middle = selectedColors.middle;
+                            strips[stripId].markerColors.end = selectedColors.end;
+                            strips[stripId].gradient = $('input[name="gradient"]').is(':checked');
+                        } else { // Solid mode
+                            // Apply the recent colors to the strip's settings
+                            strips[stripId].markerColors.start = lastSelectedColor;
+                            strips[stripId].markerColors.middle = lastSelectedColor;
+                            strips[stripId].markerColors.end = lastSelectedColor;
+                            strips[stripId].gradient = $('input[name="gradient"]').is(':checked');
+                            
+                        }
+                    }
+                });
+            }
+
+            function loadStripSettings(stripId) {
+                const stripSettings = strips[stripId];            
+                // Update the color pickers or preview UI (rangeTrack) with the strip's colors
+                selectedColors = stripSettings.markerColors;
+                $('input[name="gradient"]').prop('checked', stripSettings.gradient);
+            }
+
+            // Collect the data from all strips to send to the server
+            function collectData() {
+                applyRecentColorsToActiveStrips();
+                return {
+                    strips: Object.keys(strips).map(stripId => ({
+                        stripId: stripId,
+                        colors: strips[stripId].markerColors,
+                        brightness: strips[stripId].brightness,
+                        effect: strips[stripId].effect,
+                        gradient: strips[stripId].gradient
+                    }))
+                };
+            }
+
+            // Ajax call to send data to firmware
+            function sendData() {                
+                setInterval(function () {
+                    var data = collectData();
+                    ////console.log('Sending data:', data);
+                    document.getElementById('presetdata').value = JSON.stringify({"data": data, "edit": edit});
+                    document.getElementById('editdata').value = JSON.stringify({"data": data, "edit": edit});
+                    $.ajax({
+                        url: '{% url "preset_data" %}',
+                        type: 'POST',
+                        data: JSON.stringify({"data": data, "edit": edit}),
+                        contentType: 'application/json',
+                        success: function (response) {
+                            //console.log('Data sent successfully:', response);
+                        },
+                        error: function (error) {
+                            console.error('Error sending data:', error);
+                        }
+                    });
+                }, 2000);
+            }
+        // start call 
+            sendData();
+        });
+
+        // Pop Up Model and showing the Image
+        document.addEventListener('DOMContentLoaded', function () {
+            const getStartedButton = document.getElementById('getSaveButton');
+            const confirmButton = document.getElementById('confirmButton');
+            const basicModal = new bootstrap.Modal(document.getElementById('basicModal'));
+            const imageContainer = document.getElementById('imageContainer');
+            const overlay = document.getElementById('overlay');
+            const errorMessage = document.getElementById('error-message');
+            const inputpresetname = document.getElementById("input-preset-name");
+
+            const confirmButton1 = document.getElementById('confirmButtonOverwrite');
+            const basicModal1 = new bootstrap.Modal(document.getElementById('basicModal1'));
+            const imageContainer1 = document.getElementById('imageContainer1');
+            const overlay1 = document.getElementById('overlay1');
+            const edit = "{{ edit }}";
+            const newPresetBtn = document.getElementById('new_preset');
+            //console.log("function to be excuted=", edit)
+            getStartedButton.addEventListener('click', function () {
+                    basicModal1.show();
+            });
+
+            newPresetBtn.addEventListener('click', function () {
+                basicModal.show();
+                basicModal1.hide();
+                newPreset = 1
+            });
+
+            confirmButton.addEventListener('click', function () {
+                //debugger;
+                if (inputpresetname.value == '') {
+                        errorMessage.textContent = 'Please enter the Preset Name';
+                        errorMessage.style.display = 'block';
+                        inputpresetname.classList.add('input-invalid');
+                }else {
+                        basicModal.hide();
+                        var data = document.getElementById("presetdata").value
+                        var presetname = document.getElementById("input-preset-name").value
+                        var id = document.getElementById("presetid").value
+                        var url = "{% url 'edit_pyrmus' 0 %}".replace('0', id);
+                        //console.log("tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt")
+                        // Send AJAX request to the server
+                        $.ajax({
+                            type: 'POST',
+                            url: url, 
+                            data: {
+                                'new_data': data,
+                                'new': 1,
+                                'presetname': presetname,
+                                'csrfmiddlewaretoken': '{{ csrf_token }}'
+                            },
+                            success: function(response) {
+                                if (response.success) {
+                                    ////console.log("Preset Data:", response);
+                                    setTimeout(function () {
+                                        imageContainer.style.display = 'none';
+                                        overlay.style.display = 'none';
+                                    }, 3000);
+                                    window.location.href = '{% url "preset_library" %}';
+                                    localStorage.setItem('successMessage', "Preset added.");
+                                } else{
+                                    alert(response.message)
+                                }    
+                            },
+                            error: function(xhr, status, error) {
+                                //console.log("Error:", error);
+                            }
+                        });                    
+                }
+            });
+
+            confirmButton1.addEventListener('click', function () {
+                //debugger;
+                var data = document.getElementById("presetdata").value
+                var id = document.getElementById("presetid").value
+                var url = "{% url 'edit_pyrmus' 0 %}".replace('0', id);
+                // Send AJAX request to the server
+                $.ajax({
+                    type: 'POST',
+                    url: url, 
+                    data: {
+                        'edit_data': data,
+                        'edit': 1,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function(response) {
+                            if (response.success) {
+                                ////console.log("Preset Data:", response);
+                                setTimeout(function () {
+                                    imageContainer.style.display = 'none';
+                                    overlay.style.display = 'none';
+                                }, 3000);
+                                window.location.href = '{% url "preset_library" %}';
+                                localStorage.setItem('successMessage',  "Preset edited successfully.");
+                                basicModal1.hide();
+                            } else{
+                                basicModal1.hide();
+                                alert(response.message)
+                            }
+                    },
+                    error: function(xhr, status, error) {
+                        //console.log("Error:", error);
+                    }
+                });
+                //$('#basicModal1').style.display == "none";
+                //basicModal1.hide();
+                
+            });
+
+        });
+    </script>
+    <script>
+        // Assign the logout URL from Django's URL template tag
+        var logoutUrl = "{% url 'logout' %}";
+        //console.log("Logout URL:", logoutUrl);
+      
+        // Example: Use sendBeacon when the window unloads
+        window.addEventListener('unload', function() {
+            localStorage.setItem('logoutUser',  "True");
+            //window.location.href = logoutUrl;
+          navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+          
+        });
+      </script>
+</body>
+</html>

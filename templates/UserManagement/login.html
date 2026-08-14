@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <script src="{% static 'jquery/jquery.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'assets/css/login.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<body>
+    <div class="container-fluid">
+        <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+            <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+              <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+              <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+            </div>
+        </div>
+        <div class="row justify-content-center full-height">
+
+            <div class="col-12 col-lg-5 col-md-5 col-sm-12 col-xs-12 mt-5 p-3 px-5 me-3 justify-content-center flex-column">
+                <img class="ms-lg-5 img-fluid mb-4" src="{% static 'assets/images/profile-logo.svg' %}" alt="">
+
+                <div class="left-side mt-5 mb-5">
+                    <div class="login-fields mt-5 ms-lg-5 ms-2 me-2">
+
+                        <div class="login-heading mt-5">
+                            <h1>Login</h1>
+                            <p>Transform the way you Game, Work, and Create</p>
+                        </div>
+
+                        <form id="login-form" method="post" novalidate>
+                            {% csrf_token %}
+                            <div class="name input-error">
+                                <label for="name" class="form-label">Email id *</label>
+                                <input type="text" class="form-control" id="name" placeholder="Enter email id" value="{{ email }}">
+                                <p id="name-error" class="error-message">Name is required.</p>
+                            </div>
+ 
+                            <div class="password input-error mt-3 position-relative">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" class="form-control" id="password" placeholder="Enter password" name="password" value="{{ password }}">
+                                <i class="fas fa-eye-slash position-absolute" id="togglePassword" style:""></i>
+                                <p id="password-error" class="error-message">Password is required.</p>
+                            </div>
+
+                            <div class="submit-btn mt-4">
+                                <button type="submit" class="btn btn-primary w-100 p-2">Confirm</button>
+                            </div>
+
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" value="" role="button"
+                                    id="flexCheckDefault" {% if rememberme %}checked{% endif %}>
+                                <label class="form-check-label" for="flexCheckDefault" role="button">
+                                    Remember me
+                                </label>
+                            </div>
+
+                            <div class="forgot-password mt-2">
+                                <p role="button" id="getSaveButton">Forgot password?</p>
+                            </div>
+
+                            <div class="about">
+                                <p>By continuing, you acknowledge you’ve read and agree to Alaric Design’s
+                                    <strong class="privacy-policy">
+                                        <a href="https://alaricdesign.com/terms-and-conditions" target="blank" style="text-decoration: none; color: inherit; font-size: 14px">
+                                            Privacy Policy
+                                        </a>
+                                    </strong>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5 col-md-5 col-sm-12 col-xs-12 mt-5 d-flex align-items-center justify-content-center flex-column">
+
+                <div class="right-side me-2 ms-2 mb-5 py-4 p-3" id="control">
+                    <div class="internal-box">
+                        <img src="{% static 'assets/Webapp_carousel/Control.gif' %}" alt="control gif" class="img-fluid custom-fit">
+                    </div>
+                    <div class="dots mt-4 d-flex justify-content-center">
+                        <div class="dot dot1 ms-1 me-1 bg-light" data-dot="1"></div>
+                        <div class="dot dot2 ms-1 me-1" data-dot="2"></div>
+                        <div class="dot dot3 ms-1 me-1" data-dot="3"></div>
+                        <div class="dot dot4 ms-1 me-1" data-dot="4"></div>
+                    </div>
+                    <div class="dots-comments">
+                        <div class="dots-comments-heading d-flex justify-content-center mt-3">
+                            <h1>Control</h1>
+                        </div>
+                        <div class="dots-comments-para d-flex justify-content-center align-items-center mt-2 mx-4">
+                            <p>Alaric provides the ultimate gaming sanctuary, <br> where comfort and convenience unite.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-side me-2 ms-2 mb-5 py-4 p-3" id="ambience" style="display: none;">
+                    <div class="internal-box">
+                        <img src="{% static 'assets/Webapp_carousel/Ambience.gif' %}" alt="ambience gif" class="img-fluid custom-fit">
+                    </div>
+                    <div class="dots mt-4 d-flex justify-content-center">
+                        <div class="dot dot1 ms-1 me-1" data-dot="1"></div>
+                        <div class="dot dot2 ms-1 me-1 bg-light" data-dot="2"></div>
+                        <div class="dot dot3 ms-1 me-1" data-dot="3"></div>
+                        <div class="dot dot4 ms-1 me-1" data-dot="4"></div>
+                    </div>
+                    <div class="dots-comments">
+                        <div class="dots-comments-heading d-flex justify-content-center mt-3">
+                            <h1>Ambience</h1>
+                        </div>
+                        <div class="dots-comments-para d-flex justify-content-center align-items-center mt-2 mx-4">
+                            <p>Customize your environment with the Alaric app. <br> Switch between modes instantly.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-side me-2 ms-2 mb-5 py-4 p-3" id="storage" style="display: none;">
+                    <div class="internal-box">
+                        <img src="{% static 'assets/Webapp_carousel/Srorage.gif' %}" alt="storage gif" class="img-fluid custom-fit">
+                    </div>
+                    <div class="dots mt-4 d-flex justify-content-center">
+                        <div class="dot dot1 ms-1 me-1" data-dot="1"></div>
+                        <div class="dot dot2 ms-1 me-1" data-dot="2"></div>
+                        <div class="dot dot3 ms-1 me-1 bg-light" data-dot="3"></div>
+                        <div class="dot dot4 ms-1 me-1" data-dot="4"></div>
+                    </div>
+                    <div class="dots-comments">
+                        <div class="dots-comments-heading d-flex justify-content-center mt-3">
+                            <h1>Storage</h1>
+                        </div>
+                        <div class="dots-comments-para d-flex justify-content-center align-items-center mt-2 mx-4">
+                            <p>Organize and access your gear effortlessly with <br> Alaric’s seamless storage solutions.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-side me-2 ms-2 mb-5 py-4 p-3" id="sound" style="display: none;">
+                    <div class="internal-box">
+                        <img src="{% static 'assets/Webapp_carousel/Sound.gif' %}" alt="sound gif" class="img-fluid custom-fit">
+                    </div>
+                    <div class="dots mt-4 d-flex justify-content-center">
+                        <div class="dot dot1 ms-1 me-1" data-dot="1"></div>
+                        <div class="dot dot2 ms-1 me-1" data-dot="2"></div>
+                        <div class="dot dot3 ms-1 me-1" data-dot="3"></div>
+                        <div class="dot dot4 ms-1 me-1 bg-light" data-dot="4"></div>
+                    </div>
+                    <div class="dots-comments">
+                        <div class="dots-comments-heading d-flex justify-content-center mt-3">
+                            <h1>Sound</h1>
+                        </div>
+                        <div class="dots-comments-para d-flex justify-content-center align-items-center mt-2 mx-4">
+                            <p>Immerse yourself in rich, dynamic audio tailored to <br> your gaming experience.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Basic Popup Modal of Otp -->
+    <div id="basicModal" class="modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0">
+                    <a href="{% url 'login' %}"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></a>
+                </div>
+                <form class="needs-validation" novalidate>
+                    <div class="container">
+                        <div class="modal-body text-start pt-0 mb-5 mt-5">
+                            <h5 class="modal-title mb-3 mt-5" style="font-size: 18px;">Enter verification code</h5>
+                            <p style="font-size: 14px;"id="mailsent">Sent on </p>
+                            <div class="container mt-4">
+                                <div class="row mt-3">
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="number" class="form-control otp-input" required>
+                                    </div>
+                                    <div class="col-3 ps-0  pe-4">
+                                        <input type="number" class="form-control otp-input" required>
+                                    </div>
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="number" class="form-control otp-input" required>
+                                    </div>
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="number" class="form-control otp-input" required>
+                                    </div>
+                                </div>
+                                <div class="error-message mt-2 ms-3" id="error-msg">
+                                    Please enter a valid 4-digit OTP.
+                                </div>
+                            </div>
+                        </div>
+                    </div>               
+
+                    <div class="modal-footer justify-content-center border-0 p-0 mb-3">
+                        <div class="" style="width: 80%;">
+                            <div class="d-flex w-100">
+                                <button id="confirmButton" type="button"
+                                    class="btn btn-primary w-100 mb-2 me-2">Confirm</button>
+                            </div>
+ 
+                            <div class="d-flex justify-content-center" style="font-size: 13px; color: #9C9C9C;">
+                                <a id="resendOtpLink" type="button" 
+                                    style="pointer-events: none; text-decoration: none; color: inherit; border: none; background-color: transparent;">
+                                    Resent OTP (00:60s)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div> 
+        </div>
+    </div>
+    <!-- Password Reset Modal -->
+    <div id="passwordResetModal" class="modal" tabindex="-1" style="display:none;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-0 p-0">
+                    <a href="{% url 'login' %}"><button id="closeResetModalButton" type="button" class="btn-close" aria-label="Close"></button></a>
+                </div>
+                <div class="modal-body pt-0 mb-5">
+                    <h5 class="modal-title mt-4">Enter new password</h5>
+                    <form class="needs-validation" novalidate>
+                        <div class="mb-3 mt-4">
+                            <input type="password" class="form-control" id="newPassword" placeholder="Create a password"
+                                required>
+                            <p class="mt-3" style="font-size: 10px; color: #595959;">At least 8 characters with
+                                uppercase, lowercase, number, and a special character</p>
+                            <p id="passwordError" class="error-message"></p> <!-- Error message -->
+                        </div>
+                        <div class="mb-3 mt-2">
+                            <input type="password" class="form-control" id="confirmPassword"
+                                placeholder="Confirm Password" required>
+                            <p id="confirmPasswordError" class="error-message"></p> <!-- Error message -->
+                        </div>
+                        <div class="row w-100 position-absolute px-3 mb-2" style="bottom: 0px;">
+                            <button id="resetButton" type="button" class="btn btn-primary">Confirm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loader Container start -->
+   <div id="loader-section" style="display: none;">
+    <div class="loader-container">
+      <div class="loader"></div>
+    </div>
+  </div>
+  <!-- Loader Container end -->
+
+  
+</body>
+<script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    var alertContainer = document.getElementById('errorAlert');
+    var alertMessage = document.getElementById('alertMessage');
+    // toggle password
+    document.getElementById("togglePassword").addEventListener("click", function () {
+        const passwordField = document.getElementById("password");
+        const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+        passwordField.setAttribute("type", type);
+ 
+        this.classList.toggle("fa-eye-slash");
+        this.classList.toggle("fa-eye");
+    });
+
+    // sumbmit login credentials
+    document.getElementById('login-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        
+        // Select input fields and error message containers
+        const nameField = document.getElementById('name');
+        const passwordField = document.getElementById('password');
+        const nameError = document.getElementById('name-error');
+        const passwordError = document.getElementById('password-error');
+
+        // Reset errors
+        nameError.style.display = 'none';
+        passwordError.style.display = 'none';
+        nameField.classList.remove('error');
+        passwordField.classList.remove('error');
+
+        let isValid = true;
+	    var nickname = document.getElementById('name').value.trim();
+        var password = document.getElementById('password').value;
+        var rememberMe = document.getElementById('flexCheckDefault');
+        const isChecked = rememberMe.checked;
+
+        // Validate Name
+        if (nameField.value.trim() === '') {
+            nameError.style.display = 'block';
+            nameField.classList.add('error');
+            isValid = false;
+        }
+
+        // Validate Password
+        if (passwordField.value.trim() === '') {
+            passwordError.style.display = 'block';
+            passwordField.classList.add('error');
+            isValid = false;
+        }
+
+        // If form is valid, proceed with form submission (e.g., AJAX request)
+        if (isValid) {
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.startsWith(name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+            
+            const csrftoken = getCookie('csrftoken');
+            $('#loader-section').show();
+            // Collect form data
+            // AJAX request to verify credentials
+            $.ajax({
+                url: '{% url "login" %}', // Django view to handle login
+                type: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                data: {
+                    'name': nickname,
+                    'password': password,
+                    'rememberme': isChecked,
+                    //'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    //console.log(response)
+                    if (response.success) {
+                        window.location.href = '{% url "select_profile" %}'; // Redirect on success
+                        //console.log("successfully logged in")
+                        $('#loader-section').hide();
+                    } else {
+                        //console.log(response.message)
+                        $('#loader-section').hide();
+                        alertContainer.style.display = 'block';
+                        alertMessage.textContent = response.message;
+                        setTimeout(function() {
+                            alertContainer.style.display = 'none';
+                        }, 5000);
+                        //alert(response.message)
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // In case of network error or server failure
+                    $('#loader-section').hide();
+                    alertContainer.style.display = 'block';
+                    alertMessage.textContent = 'An error occurred while processing your request. Please try again.';
+                    setTimeout(function() {
+                        alertContainer.style.display = 'none';
+                    }, 5000);
+                }
+            });
+            //console.log('Form is valid. Submitting...');
+        }
+    });
+
+    // Get all dots and right-side divs
+    const dots = document.querySelectorAll('.dot');
+    const rightSideDivs = document.querySelectorAll('.right-side');
+
+    function handleDotClick(dot) {
+        dots.forEach(d => d.classList.remove('selected'));
+
+        dot.classList.add('selected');
+
+        // Hide all the right-side divs
+        rightSideDivs.forEach(div => div.style.display = 'none');
+
+        let dotNumber = dot.getAttribute('data-dot');
+
+        document.querySelector(`#control, #ambience, #storage, #sound`).style.display = 'none';
+        if (dotNumber == "1") {
+            document.getElementById('control').style.display = 'block';
+        }
+        else if (dotNumber == "2") {
+            document.getElementById('ambience').style.display = 'block';
+        }
+        else if (dotNumber == "3") {
+            document.getElementById('storage').style.display = 'block';
+        }
+        else if (dotNumber == "4") {
+            document.getElementById('sound').style.display = 'block';
+        }
+    }
+
+    // Add click event listener for each dot
+    dots.forEach(dot => {
+        dot.addEventListener('click', function () {
+            handleDotClick(this);
+            resetAutoSlide();
+        });
+    });
+
+    // Auto-slide functionality
+    let currentSlide = 0;
+    function autoSlide() {
+        currentSlide = (currentSlide + 1) % dots.length;
+        handleDotClick(dots[currentSlide]);
+    }
+
+    let slideInterval = setInterval(autoSlide, 6000);
+
+    // Function to reset the auto-slide interval
+    function resetAutoSlide() {
+        clearInterval(slideInterval);
+        slideInterval = setInterval(autoSlide, 6000);
+    }
+    
+    // OTP Modal Logic
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const confirmButton = document.getElementById('confirmButton');
+    var otpModal = document.getElementById('basicModal');  // OTP Modal
+    var passwordResetModal = document.getElementById('passwordResetModal');  // Password Reset Modal
+
+    otpInputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            const value = e.target.value;
+
+            if (!/^\d+$/.test(value)) {
+                e.target.value = '';
+                return;
+            }
+
+            if (value.length > 1) {
+                e.target.value = value.slice(-1);
+            }
+
+            if (e.target.value.length === 1) {
+                const nextInput = otpInputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+
+            // Move to the previous input on backspace
+            if (e.inputType === 'deleteContentBackward' && index > 0) {
+                const previousInput = otpInputs[index - 1];
+                previousInput.focus();
+            }
+
+            // Remove the red border when the user starts typing again
+            e.target.classList.remove('custom-invalid');
+        });
+    });
+
+    confirmButton.addEventListener('click', (e) => {
+        let isValid = true;
+
+        otpInputs.forEach(input => {
+            if (input.value.trim() === '' || isNaN(input.value)) {
+                isValid = false;
+                input.classList.add('custom-invalid');
+            } else {
+                input.classList.remove('custom-invalid');
+            }
+        });
+
+        // Prevent the modal from closing if the OTP is not valid
+        if (!isValid) {
+            document.getElementById('error-msg').style.display = 'block';
+        } else {
+            document.getElementById('error-msg').style.display = 'none';
+        }
+    });
+
+    // Password Reset Logic
+    const resetButton = document.getElementById('resetButton');
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+
+    // Error message elements
+    const passwordError = document.getElementById('passwordError');
+    const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+    // Function to validate the password
+    function validatePassword(password) {
+        const passwordCriteria = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
+        return passwordCriteria.test(password);
+    }
+
+    // Handle password reset confirmation
+
+
+</script>
+<script>
+    var otpModal = document.getElementById('basicModal');  // OTP Modal
+    var passwordResetModal = document.getElementById('passwordResetModal');  // Password Reset Modal
+    // Handle login form submission
+
+    const nameField = document.getElementById('name');
+    const nameError = document.getElementById('name-error');
+
+    nameError.style.display = 'none';
+    nameField.classList.remove('error');
+ 
+
+// Handle Forgot Password click event
+$('#getSaveButton').on('click', function() {
+    event.preventDefault();
+    
+    var email = $('#name').val();
+    //console.log("email ==", email)
+    if (email === '') {
+        // Display error message if name is not provided
+        nameError.style.display = 'block';
+        document.getElementById('name').classList.add('error');
+        document.getElementById('name-error').textContent = 'Name is required to reset password.';
+    } else {
+        $('#loader-section').show();
+        
+        // AJAX request to send OTP
+        $.ajax({
+            url: '{% url "forgot_password" %}',  // Django view to hanmailsentdle OTP sending
+            type: 'POST',
+            data: {
+                'email': email,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                
+                if (response.success) {
+                    $('#loader-section').hide();
+                    $('#emailError').text(''); // Clear any previous errors
+                    otpModal.style.display = 'block';
+                    const paragraph = document.getElementById('mailsent');
+                    // Update its text content
+                    paragraph.textContent += email;
+                    //$('#otpModal').modal('show'); // Show OTP modal
+                } else {
+                    $('#emailError').text(response.error); // Show error if any
+                    $('#loader-section').hide();
+                    alertContainer.style.display = 'block';
+                    alertMessage.textContent = response.error;
+                    //alert(response.error)
+                }
+            },
+            error: function(xhr, status, error) {
+                $('#emailError').text('Something went wrong. Please try again.');
+            }
+        });
+}
+});
+
+// Handle OTP verification
+$('#confirmButton').on('click', function() {
+    var otp = $('.otp-input').map(function() {
+        return $(this).val();
+    }).get().join('');
+    var email = $('#name').val();
+    $.ajax({
+        url: '{% url "forgotpassword_verify" %}', // Django view to handle OTP verification
+        type: 'POST',
+        data: {
+            'otp': otp,
+            'email': email,
+            'csrfmiddlewaretoken': '{{ csrf_token }}'
+        },
+        success: function(response) {
+            if (response.success) {
+                $('#basicModal').modal('hide');
+                otpModal.style.display = 'none';
+                $('#passwordResetModal').modal('show'); // Show reset password modal
+            } else {
+                $('#error-msg').text('Invalid OTP').show();
+            }
+        }
+    });
+});
+
+// Handle Password Reset
+$('#resetButton').on('click', function() {
+    var newPassword = $('#newPassword').val();
+    var confirmPassword = $('#confirmPassword').val();
+    var email = $('#name').val();
+
+    //const newPassword = newPasswordInput.value;
+    //const confirmPassword = confirmPasswordInput.value;
+    let valid = true;
+
+    // Reset error messages and styles
+    passwordError.style.display = 'none';
+    confirmPasswordError.style.display = 'none';
+    newPasswordInput.classList.remove('custom-invalid');
+    confirmPasswordInput.classList.remove('custom-invalid');
+
+    // Validate password strength
+    if (!validatePassword(newPassword)) {
+        passwordError.textContent = 'Password must be at least 8 characters long, and include uppercase, lowercase, a number, and a special character.';
+        passwordError.style.display = 'block';
+        newPasswordInput.classList.add('custom-invalid');
+        valid = false;
+    }
+
+    // Check if passwords match
+    if (newPassword !== confirmPassword) {
+        confirmPasswordError.textContent = 'Passwords do not match.';
+        confirmPasswordError.style.display = 'block';
+        confirmPasswordInput.classList.add('custom-invalid');
+        valid = false;
+    }
+    if (valid){
+        $.ajax({
+            url: '{% url "reset_password" %}', // Django view to reset password
+            type: 'POST',
+            data: {
+                'new_password': newPassword,
+                'confirm_password': confirmPassword,
+                'email': email,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    alertContainer.style.display = 'block';
+                    alertMessage.textContent = 'Password changed successfully';
+                    $('#passwordResetModal').modal('hide');
+                    window.location.href = '{% url "login" %}';
+                } else {
+                    $('#passwordError').text(response.errors.new_password || '');
+                    $('#confirmPasswordError').text(response.errors.confirm_password || '');
+                    alertContainer.style.display = 'block';
+                    alertMessage.textContent = response.error;
+                }
+            }
+        });
+    }
+    
+});
+
+</script>
+<script>
+    const resendOtpLink = document.getElementById("resendOtpLink");
+    let countdown;
+    let timer = 60;
+    const otpInputsss = document.querySelectorAll('.otp-input');
+    $('#resendOtpLink').on('click', function() {
+        otpInputsss.forEach(input => {
+            input.value = '';
+        });
+        $('#error-msg').text('Invalid OTP').hide();
+        $('#loader-section').show();
+        var email = $('#name').val();
+        resendOtp(email);
+
+    })
+    function resendOtp(email) {
+        // Show a loading spinner or disable the resend button while the request is being processed
+        resendOtpLink.classList.add("disabled");
+        resendOtpLink.style.pointerEvents = "none";
+        resendOtpLink.textContent = "Sending...";
+    
+        $.ajax({
+            url: '{% url "forgot_password" %}', // Django URL to handle resending OTP
+            type: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+            },
+            data: {
+                'email': email
+            },
+            success: function(response) {
+                if (response.success) {
+                    //alert('OTP sent successfully to ' + email);
+                    // Reset the timer and update the resend link
+                    resendOtpLink.textContent = "Resend OTP (00:60s)";
+                    resendOtpLink.style.color = "inherit";
+                    
+                    disableLink();
+                    $('#loader-section').hide();
+
+                    
+                } else {
+                    $('#loader-section').hide();
+                    alertContainer.style.display = 'block';
+                    alertMessage.textContent = response.error;
+                    resendOtpLink.textContent = "Resend OTP";
+                    resendOtpLink.style.pointerEvents = "auto";
+                    resendOtpLink.classList.remove("disabled");
+                }
+            },
+            error: function(xhr, status, error) {
+                alertContainer.style.display = 'block';
+                alertMessage.textContent = 'An error occurred while resending the OTP. Please try again.';
+                resendOtpLink.textContent = "Resend OTP";
+                resendOtpLink.style.pointerEvents = "auto";
+                resendOtpLink.classList.remove("disabled");
+            }
+        });
+    }    
+    
+    function disableLink() {
+        clearInterval(countdown);
+        timer = 60;
+        resendOtpLink.classList.add("disabled");
+        resendOtpLink.style.pointerEvents = "none";
+        countdown = setInterval(() => {
+            timer--;
+            resendOtpLink.textContent = `Resend OTP (${timer < 10 ? "00:0" + timer : "00:" + timer}s)`;
+
+            if (timer < 0) {
+                clearInterval(countdown);
+                resendOtpLink.textContent = "Resent OTP";
+                resendOtpLink.style.color = "#ADD8E6";
+                resendOtpLink.style.pointerEvents = "auto";
+                //resendOtpLink.href = "{% url 'forgot_password' %}"
+                resendOtpLink.classList.remove("disabled");
+            }
+            //console.log(timer)
+
+       }, 1000);
+    }
+
+    // Add event listener for the forgot password link
+    const forgotPasswordLink = document.getElementById("getSaveButton");
+    forgotPasswordLink.addEventListener("click", () => {
+        // Trigger the modal to show
+        const nameInput = document.getElementById('name');
+        const nameError = document.getElementById('name-error');
+        const modal = new bootstrap.Modal(document.getElementById('basicModal'));
+        //modal.show();
+        // Start the OTP timer when modal is shown
+        disableLink();
+   });
+
+    // Reset the OTP timer and the link when the modal is closed
+    const modalElement = document.getElementById('basicModal');
+    modalElement.addEventListener('hidden.bs.modal', () => {
+        // Stop the countdown when modal is closed
+        clearInterval(countdown);
+        timer = 60;
+        resendOtpLink.textContent = "Resend OTP (00:60s)";
+        resendOtpLink.style.color = "inherit";
+        //resendOtpLink.classList.remove("disabled");
+        resendOtpLink.style.pointerEvents = "auto";
+
+        // Remove the modal backdrop after closing the modal to restore interactivity
+        const modalBackdrop = document.querySelector('.modal-backdrop');
+        if (modalBackdrop) {
+            modalBackdrop.remove();
+        }
+    });
+
+    // Ensure modal backdrop is removed and screen becomes operable
+    document.addEventListener('hidden.bs.modal', function () {
+        const modalBackdrop = document.querySelector('.modal-backdrop');
+        if (modalBackdrop) {
+            modalBackdrop.remove();
+        }
+
+    }, true);
+
+    // Prevent the modal from closing when the Resend OTP link is clicked
+    resendOtpLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        // Reset timer and link text if clicked again
+        
+    });
+</script>
+<script>
+    var logoutUser = localStorage.getItem('logoutUser');
+        const checkImageUrl = "{% static 'assets/images/check.svg' %}";
+        if (logoutUser) {
+            //console.log(logoutUser)
+            logoutUrl = "{% url 'logout' %}"
+            //window.location.href = logoutUrl;
+            localStorage.removeItem('logoutUser');
+        }
+</script>
+</html>

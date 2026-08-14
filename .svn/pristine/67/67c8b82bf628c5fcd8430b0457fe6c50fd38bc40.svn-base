@@ -1,0 +1,510 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+:root {
+    --purple: #7B46FF;
+    --white: #F1F1F1;
+    --grey: #121212;
+}
+
+/* width */
+::-webkit-scrollbar {
+    width: 6px;
+}
+ 
+/* Track */
+::-webkit-scrollbar-track {
+    background: #1E1E1E;
+    border-radius: 10px;
+}
+ 
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: var(--purple);
+    border-radius: 10px;
+}
+ 
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: var(--purple);
+    border-radius: 10px;
+}
+
+body {
+    background-color: black;
+}
+
+.login-heading h1 {
+    font-size: 32px;
+    color: white;
+}
+
+.login-heading p {
+    font-size: 14px;
+    color: #909090;
+}
+
+/* Left side */
+/* Enter fields */
+/* Name input */
+.login-fields .name label {
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.login-fields .name input {
+    color: #909090;
+    background-color: #2e2e2e;
+    border: none;
+    box-sizing: border-box;
+}
+
+.login-fields .name input::placeholder {
+    color: #909090;
+    font-size: 14px;
+}
+
+.login-fields .name input:-webkit-autofill {
+    box-shadow: 0 0 0px 1000px #2e2e2e inset !important;
+    -webkit-text-fill-color: #909090 !important;
+    caret-color: #909090;
+    font-size: 14px;
+}
+
+/* Password input */
+.login-fields .password label {
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.login-fields .password input {
+    color: #909090;
+    background-color: #2e2e2e;
+    border: none;
+    box-sizing: border-box;
+}
+
+.login-fields .password input::placeholder {
+    color: #909090;
+    font-size: 14px;
+}
+
+.login-fields .name input:-webkit-autofill {
+    box-shadow: 0 0 0px 1000px #2e2e2e inset !important;
+    -webkit-text-fill-color: #909090 !important;
+    caret-color: #909090;
+    font-size: 14px;
+}
+
+/* Submit button */
+.login-fields .submit-btn button {
+    background-color: #7B46FF;
+    border: none;
+    font-size: 16px;
+}
+
+/* Remember me */
+.form-check-label {
+    color: #909090;
+    font-size: 14px;
+}
+
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    background-color: transparent;
+    border: 2px solid #909090;
+    border-radius: 4px;
+}
+
+/* Forgot password */
+.forgot-password p {
+    color: #909090;
+    font-size: 14px;
+}
+
+/* About */
+.login-fields .about p {
+    font-size: 14px;
+    color: #505050;
+}
+
+.privacy-policy {
+    color: #909090;
+    font-size: 12px;
+}
+
+/* Right side */
+/* Main div */
+.right-side {
+    /* min-height: 500px; */
+    background-color: #161616;
+    border-radius: 10px;
+    width: 450px;
+    display: flex ;
+    justify-content: center;
+    flex-direction: column;
+}
+ 
+/* Internal div */
+.internal-box {
+    min-height: 340px;
+    background-color: black;
+    border-radius: 10px;
+    position: relative;
+    width: 420px;
+}
+.custom-fit {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Ensures the GIF covers the container */
+}
+
+/* Dots */
+.dot {
+    height: 5px;
+    width: 5px;
+    background-color: grey;
+    border-radius: 50%;
+    display: inline-block;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+/* .dot.selected {
+    height: 7px;
+    width: 7px;
+    background-color: white;
+} */
+
+.dots-comments-heading h1 {
+    font-weight: bold;
+    font-size: 21px;
+    color: white;
+}
+
+.dots-comments-para p {
+    font-size: 14px;
+    color: white;
+    text-align: center;
+}
+
+.error-message {
+    color: #FF6F61;
+    font-size: 9px;
+    display: none;
+    margin-top: 5px;
+}
+
+/* Highlight input fields with errors */
+input.error {
+    border: 1.5px solid #FF6F61 !important;
+}
+
+/* Ensure the parent container is positioned correctly */
+.position-relative {
+    position: relative;
+}
+
+/* Style the toggle password icon */
+#togglePassword {
+    color: #FFFFFF;
+    position: absolute;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    top: 50px;
+    bottom: 2px;
+    right: 10px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 2;
+}
+
+/* Maintain proper alignment of input and error message */
+.password.input-error {
+    position: relative;
+}
+
+/* Input field adjustment */
+.password.input-error input {
+    padding-right: 40px; /* Ensure space for the icon inside the input */
+}
+
+/* General Modal Styles */
+#basicModal .modal-dialog {
+    width: 55vw;
+    height: 100vh;
+    margin: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    border-radius: 0;
+}
+
+#basicModal .modal-content {
+    height: 100%;
+    border-radius: 0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    background-color: white;
+}
+
+#basicModal .modal-header {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0;
+}
+
+#basicModal .modal-header .btn-close {
+    margin-left: -10px;
+    margin-top: -10px;
+    background-color: transparent;
+    border: none;
+}
+
+#basicModal .modal-body .modal-title {
+    color: #6c63ff;
+    font-weight: 500;
+}
+
+#basicModal .modal-body .form-control {
+    border: 2px solid #d3baf9;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #f9f9ff;
+}
+
+#basicModal .modal-footer {
+    display: flex;
+    padding-top: 20px;
+    padding-bottom: 0;
+    border: none;
+    width: 100%;
+}
+
+.modal-footer {
+    display: flex;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+#basicModal .modal-footer .btn {
+    flex: 1;
+    border-radius: 7px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+#basicModal .btn-primary {
+    background-color: #6c63ff;
+    border-color: #6c63ff;
+    color: white;
+}
+
+#basicModal .btn-outline-primary {
+    border-color: #6c63ff;
+    color: #6c63ff;
+    background-color: transparent;
+}
+
+/* Remove the spinners (up/down arrows) in number inputs for Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Remove spinners for Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+.otp-input {
+    font-weight: bolder;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.is-invalid {
+    border-color: #FF6F61;
+}
+
+/* Custom invalid class to avoid Bootstrap default icon */
+.custom-invalid {
+    border-color: #FF6F61 !important;
+    box-shadow: none;
+}
+
+#basicModal .modal-content {
+    background-color: white;
+}
+
+.custom-invalid {
+    border-color: #FF6F61 !important;
+    box-shadow: none;
+}
+
+/* Hide the error icon */
+.custom-invalid:focus {
+    box-shadow: none !important;
+}
+
+.custom-invalid {
+    border-color: #FF6F61 !important;
+    box-shadow: none;
+}
+
+/* Hide the error icon */
+.custom-invalid:focus {
+    box-shadow: none !important;
+}
+
+/* General Password Reset Modal Styles */
+#passwordResetModal .modal-dialog {
+    width: 55vw;
+    height: 100vh;
+    margin: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    border-radius: 0;
+}
+
+#passwordResetModal .modal-content {
+    height: 100%;
+    border-radius: 0;
+    /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+    padding: 20px;
+    background-color: white;
+}
+
+#passwordResetModal .modal-header {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0;
+    border: none;
+}
+
+#passwordResetModal .modal-header .btn-close {
+    margin-left: -10px;
+    /* margin-top: -10px; */
+    background-color: transparent;
+    border: none;
+}
+
+#passwordResetModal .modal-body .modal-title {
+    color: #6c63ff;
+    font-size: 20px;
+}
+
+#passwordResetModal .modal-body .form-control {
+    border: 2px solid #d3baf9;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #EDE5FF;
+    font-size: 14px;
+}
+
+#passwordResetModal .modal-footer {
+    display: flex;
+    padding-top: 20px;
+    padding-bottom: 0;
+    border: none;
+    width: 100%;
+    gap: 7px;
+}
+
+#passwordResetModal .modal-footer .btn {
+    flex: 1;
+    border-radius: 7px;
+    padding: 10px;
+    font-size: 14px;
+    margin-top: 26vh;
+}
+
+#passwordResetModal .btn-primary {
+    background-color: #7B46FF;
+    border: none;
+    color: white;
+    font-size: 18px;
+}
+
+#passwordResetModal .btn-outline-primary {
+    border-color: #6c63ff;
+    color: #6c63ff;
+    background-color: transparent;
+}
+
+.custom-invalid {
+    border-color: red;
+}
+
+.error-message {
+    color: red;
+    font-size: 10px;
+    display: none;
+}
+
+/* loader style start*/
+.loader {
+    border: 16px solid white;
+    border-radius: 50%;
+    border-top: 16px solid #6200ea;
+    width: 120px;
+    height: 120px;
+    -webkit-animation: spin 2s linear infinite;
+    animation: spin 2s linear infinite;
+    z-index: 1;
+} 
+
+.loader-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 3;
+}
+
+@-webkit-keyframes spin {
+    0% {
+        -webkit-transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(360deg);
+    }
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.loader-container_none {
+    display: none;
+}

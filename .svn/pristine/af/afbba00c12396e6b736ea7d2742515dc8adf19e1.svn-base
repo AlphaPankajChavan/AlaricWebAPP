@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creating Presets</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/preset-library.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+            <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+              <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+              <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+            </div>
+        </div>
+    
+        <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+            <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                    style="color: white; font-size: 14px;">Someone is requesting access</span>
+                <div>
+                    <button class="px-2 me-1"  id="denyButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                    <button class="px-2 ms-1" id="allowButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5">
+                <div class="leftnavbar mt-4">
+                    <div class="leftNavbar-items-avatar">
+                        <img src="{{ user_img }}" style="cursor: default;" />   <!-- made non-clickable -->
+                    </div>
+                    <div class="leftNavbar-items-home">
+                        {% if device_type == 'vertix' %}
+                        <a href="{% url 'home_ow1' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'home_ow2' %}"><img src="{% static 'assets/images/home-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                    <div class="leftNavbar-items-bulb">
+                        {% if device_type == 'vertix' %}
+                        <a href={% url 'custom_presetOW1' %}><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href =" {% url 'custom_presetOW2' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                    <div class="leftNavbar-items-user">
+                        <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/user.svg' %}" role="button" /></a>
+                    </div>
+                    <div class="leftNavbar-items-settings">
+                        {% if admin == 'True' %}
+                        <a href="{% url 'admin_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'user_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-10 col-lg-11 col-md-10 col-sm-9">
+
+                <div class="alert-new-fav d-flex align-items-center mt-5">
+                    <img src="{% static 'assets/images/tabs.svg' %}" alt="">
+                </div>
+
+                <div class="right-partition">
+                    <div class="main-content">
+                        <div class="row">
+                            <div class="preset-library mt-3 col-12 col-md-4 col-lg-3">
+                                <h1 class="mt-5 ms-3">Creating Presets</h1>
+                                <div class="presets">
+                                    <div class="presets-heading mt-3">
+                                        <h1>Preset</h1>
+                                        <div class="preset-main mt-4">
+                                            <button class="preset-btn active" id="gamingBtn" style="display:block">Gaming</button>
+                                            <button class="preset-btn" id="workBtn">Work</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-8 col-lg-9 mt-5" id="presetDetails">
+                                <!-- Gaming Presets -->
+                                <div id="gamingPresets" class="mt-3">
+                                    <h2>Favorites</h2>
+                                    <div class="presets-grid">
+                                        {% for preset in fav_preset %}
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <div class="preset-item favorite" data-preset-id="{{ preset.presetID }}" data-preset-type="favorite" data-payload="{{ preset.payload }}">
+                                                <input type="hidden" name="presetID" class="preset-id">
+                                                <input type="hidden" name="presetType" class="preset-type">
+                                                <div class="preset-star">
+                                                    <img src="{% static 'assets/images/Star23.svg' %}" alt="Star Icon">
+                                                </div>
+                                                <div class="preset-item-overlay">
+                                                    <img src="{% static 'assets/images/3dots.svg' %}" alt="Options" class="preset-item-icon" role="button"
+                                                        onclick="toggleDropdown(this)" />
+                                                    <div class="dropdown-menu">
+                                                        <div class="dropdown-arrow"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+    <script>
+        document.querySelectorAll('.preset-item').forEach(item => {
+            item.addEventListener('click', function(event) {
+                //console.log(event)
+                // Verify if event.currentTarget is an element
+                if (event.currentTarget instanceof HTMLElement) {
+                    const selectedPresetID = event.currentTarget.getAttribute('data-preset-id');
+                    const selectedPresetType = event.currentTarget.getAttribute('data-preset-type');
+                    // Set the values in the form's hidden fields
+                    const form = event.currentTarget.closest('form');
+                    form.querySelector('.preset-id').value = selectedPresetID;
+                    form.querySelector('.preset-type').value = selectedPresetType;
+
+                    //console.log("Selected Preset ID:", selectedPresetID);  
+                    //console.log("Selected Preset Type:", selectedPresetType); 
+
+                    var oldid = {{ oldid }}
+                    // Send AJAX request to the server
+                    $.ajax({
+                        type: 'POST',
+                        url: "{% url 'add_favPreset' 0 %}".replace('0', oldid), 
+                        data: {
+                            'presetID': selectedPresetID,
+                            'presetType': selectedPresetType,
+                            'csrfmiddlewaretoken': '{{ csrf_token }}'
+                        },
+                        success: function(response) {
+                            //console.log("Preset Data:", response);
+                            localStorage.setItem('successMessage', "Added to favourite.");
+                            window.location.href = '{% url "preset_library" %}';
+                        },
+                        error: function(xhr, status, error) {
+                            alert.error("System Error")
+                            //console.log("Error:", error);
+                        }
+                    });
+                    // Further processing...
+                } else {
+                    console.error('Event target is not an HTML element');
+                }
+            });
+        });
+    </script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const gamingPresetBtn = document.getElementById('gamingBtn');
+        const gamingPresets = document.getElementById('gamingPresets');
+        const gamingPresetItems = document.querySelectorAll('.preset-item');
+        const yourPresetItems = document.querySelectorAll('.your-presets-item-content');
+
+        function handlePresetClick(event) {
+            const allPresetItems = document.querySelectorAll('.preset-item, .your-presets-item-content');
+
+            // Remove existing borders and stars
+            allPresetItems.forEach(item => {
+                item.style.border = 'none';
+                const existingStar = item.querySelector('.star-icon');
+                if (existingStar) {
+                    existingStar.remove();
+                }
+            });
+
+            // Add border to the clicked item
+            event.currentTarget.style.border = '2px solid #6200ea';
+        }
+
+
+        gamingPresetItems.forEach(item => {
+            item.addEventListener('click', handlePresetClick);
+            const payloadElement = item.getAttribute('data-payload');
+            const payload = JSON.stringify(payloadElement)
+            //console.log('payload default/alaric=',payload)
+            const strips = payload.strips;
+            //console.log(strips)
+            try {
+                // Parse the payload
+                const payload = JSON.parse(payloadElement);
+                const strips = payload.strips;
+    
+                // Function to find the first non-zero RGB colors in the strips
+                function getValidColors(strips) {
+                    for (let key in strips) {
+                        const strip = strips[key];
+                        const color1 = strip.slice(1, 4); // First RGB
+                        const color2 = strip.slice(4, 7); // Second RGB
+                        const color3 = strip.slice(7, 10); // Third RGB
+    
+                        // Check if any of the colors are non-zero
+                        if (color1.some(v => v !== "000") || color2.some(v => v !== "000") || color3.some(v => v !== "000")) {
+                            return [
+                                `rgb(${parseInt(color1[0], 10)}, ${parseInt(color1[1], 10)}, ${parseInt(color1[2], 10)})`,
+                                `rgb(${parseInt(color2[0], 10)}, ${parseInt(color2[1], 10)}, ${parseInt(color2[2], 10)})`,
+                                `rgb(${parseInt(color3[0], 10)}, ${parseInt(color3[1], 10)}, ${parseInt(color3[2], 10)})`
+                            ];
+                        }
+                    }
+                    return null;
+                }
+    
+                // Get the first valid gradient colors
+                const gradientColors = getValidColors(strips);
+    
+                // Apply the gradient to the element
+                if (gradientColors) {
+                    item.style.background = `linear-gradient(180deg, ${gradientColors.join(', ')})`;
+                    //console.log('Applied Gradient:', gradientColors);
+                } else {
+                    //console.log('No valid colors found in strips.');
+                }
+    
+            } catch (e) {
+                console.error("Failed to parse JSON payload:", e);
+            }
+            
+        });    
+
+        yourPresetItems.forEach(item => {
+            item.addEventListener('click', handlePresetClick);
+        });
+    });
+
+    function toggleDropdown(element) {
+        // Close any open dropdowns
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            if (menu !== element.nextElementSibling) {
+                menu.style.display = 'none';
+            }
+        });
+
+        // Toggle the clicked dropdown menu
+        const dropdownMenu = element.nextElementSibling;
+        if (dropdownMenu.style.display === 'block') {
+            dropdownMenu.style.display = 'none';
+        } else {
+            dropdownMenu.style.display = 'block';
+        }
+    }
+
+    // Close dropdown if clicked outside
+    document.addEventListener('click', (event) => {
+        if (!event.target.matches('.preset-item-icon') && !event.target.matches('.work-preset-item-icon') && !event.target.matches('.dropdown-item')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.style.display = 'none';
+            });
+        }
+    });
+</script>
+<script>
+    // Assign the logout URL from Django's URL template tag
+    var logoutUrl = "{% url 'logout' %}";
+    //console.log("Logout URL:", logoutUrl);
+  
+    // Example: Use sendBeacon when the window unloads
+    window.addEventListener('unload', function() {
+        localStorage.setItem('logoutUser',  "True");
+        //window.location.href = logoutUrl;
+      navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+      
+    });
+  </script>
+
+</html>

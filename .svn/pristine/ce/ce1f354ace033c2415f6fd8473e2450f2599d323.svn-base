@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select User</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/select-user.css' %}">
+    <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+    <style>
+        .disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+        <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+          <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+          <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+        </div>
+    </div>
+
+    <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+        <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                style="color: white; font-size: 14px;">Someone is requesting access</span>
+            <div>
+                <button class="px-2 me-1"  id="denyButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                <button class="px-2 ms-1" id="allowButton"
+                    style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+            </div>
+        </div>
+    </div>
+    <div class="heading mt-5 ms-5">
+        <a href="{% url 'logout' %}"><button>Sign out</button></a>
+    </div>
+    <h2>Select Profile</h2>
+    <div class="container">
+        {% for profile in profile_data %}
+        {% if profile.pin == None or profile.pin == '' %}
+            <div class="user" data-user="{{ profile.id }}" data-requires-pin="false"> 
+            {% else %}
+            <div class="user" data-user="{{ profile.id }}" data-requires-pin="true"> 
+        {% endif %}
+                <button class="rounded-50 bg-grey selProfilebtn" aria-label="Select profile"  value="{{ forloop.counter }}">
+                    <img src="{{ profile.profilePhoto}}">
+                    {% comment %} <img src="{% static 'media/images/admin/p' %}{{ forloop.counter }}.png"> {% endcomment %}
+                </button>
+                <div class="user-name mt-4" style="overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;width: 100px;">{{profile.nickName}}</div>
+            </div>
+        {% endfor %} 
+        {% if profile_data|length < 4 %}
+        <a href="{% url 'create_profile' %}">
+        <div class="user" data-user="user4">
+            <button class="rounded-50 bg-grey selProfilebtn">
+                <img src="{% static 'assets/images/+add.svg' %}">
+            </button>
+        </div>
+        </a>
+        {% endif %}
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="text-field-container">
+            <div class="input-wrapper">
+                <input type="text" class="form-control" placeholder="Enter PIN" pattern="\d{4}" id="pin-input" name="pin" disabled>
+                {% if device_type == "vertix" %}
+                    <a href='{% url "home_ow1" %}'><button type="submit" class="input-button" id="submit-pin" >
+                        <img src="{% static 'assets/images/Ellipse 811.svg' %}" alt="" class="input-icon">
+                        <img src="{% static 'assets/images/arrowww.svg' %}" alt="" class="input-icon2">
+                    </button></a>
+                {% elif device_type == "prymus" %}
+                    <a href='{% url "home_ow2" %}'><button type="submit" class="input-button" id="submit-pin" >
+                        <img src="{% static 'assets/images/Ellipse 811.svg' %}" alt="" class="input-icon">
+                        <img src="{% static 'assets/images/arrowww.svg' %}" alt="" class="input-icon2">
+                    </button></a>
+                {% endif %}
+            </div>
+        </div>
+        <span class="error-message" id="error-message" style="display: none;">Please enter the PIN</span>
+        <span id="incorrect-pin-error" class="error-message" style="{% if incorrect_pin %}display: block;{% else %}display: none;{% endif %} color: red;">
+            {{ incorrect_pin }}
+        </span>
+        {% comment %} {% if incorrect_pin %}
+            <div class="error-message" style="display: block; font-size: 10px;" id="incorrectPin">{{ incorrect_pin }}</div>
+        {% endif %} {% endcomment %}
+        <input type="hidden" name="selected_profile" id="selected-profile" value="">
+
+        <div id="profile-error-message" class="error-message" style="display: none; font-size: 12px !important;">
+            Please select a profile.
+        </div>
+
+        
+    </form>
+    <div class="forgot-password mt-2">
+        <p role="button" id="getSaveButton" style="font-size: 12px; color: #CF6679; cursor: pointer;">Forgot PIN?</p>
+    </div>
+
+
+        <!-- Basic Popup Modal of OTP -->
+    <div id="basicModal" class="modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 p-0">
+                    <a href="{% url 'select_profile' %}"><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></a>
+                </div>
+                <form class="needs-validation" novalidate>
+                    <div class="container">
+                        <div class="modal-body text-start pt-0">
+                            <h5 class="modal-title" style="font-size: 18px;">Enter PIN</h5>
+                            <p class="mt-1" style="font-size: 14px; color: #9C9C9C;" id="mailsent">Sent on 
+                            </p>
+                            <div class="container mt-4">
+                                <div class="row mt-3">
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="text" class="form-control otp-input" required
+                                            style="text-align: center; font-size: 20px; font-weight: bolder;">
+                                    </div>
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="text" class="form-control otp-input" required
+                                            style="text-align: center; font-size: 20px; font-weight: bolder;">
+                                    </div>
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="text" class="form-control otp-input" required
+                                            style="text-align: center; font-size: 20px; font-weight: bolder;">
+                                    </div>
+                                    <div class="col-3 ps-0 pe-4">
+                                        <input type="text" class="form-control otp-input" required
+                                            style="text-align: center; font-size: 20px; font-weight: bolder;">
+                                    </div>
+                                </div>
+                                <div class="error-message mt-2 ms-3" id="error-msg">
+                                    Please enter a valid 4-digit PIN.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 p-0 mb-3">
+                        <div style="width: 80%;">
+                            <div class="d-flex w-100">
+                                <button id="confirmButton" type="button"
+                                    class="btn btn-primary w-100 mb-2 me-2">Confirm</button>
+                            </div>
+
+                            <div class="d-flex justify-content-center" style="font-size: 13px; color: #9C9C9C;">
+                                <a id="resendOtpLink" type="button"
+                                    style="pointer-events: none; text-decoration: none; color: inherit; border: none; background-color: transparent;">
+                                    Resend PIN (00:60s)
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+      <!-- Loader Container start -->
+   <div id="loader-section" style="display: none;">
+    <div class="loader-container">
+      <div class="loader"></div>
+    </div>
+  </div>
+  <!-- Loader Container end -->
+    <script src="{% static 'bootstrap-5.3.1-dist/js/bootstrap.bundle.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    const profileErrorMessage = document.getElementById('profile-error-message');
+    const selectedProfileInput = document.getElementById('selected-profile');
+    var email = "{{ email }}"
+    const resendOtpLink = document.getElementById('resendOtpLink');
+    const forgotPinButton = document.getElementById('getSaveButton');
+    const basicModal = new bootstrap.Modal(document.getElementById('basicModal'), {
+        keyboard: false,
+    });
+    let timerDuration = 60;
+    let timerInterval = null;
+    const errorMessage = document.getElementById('error-msg');
+            
+        // Handle Forgot pin click event
+    $('#getSaveButton').on('click', function() {
+        $('#loader-section').show();
+        event.preventDefault();
+        if (!selectedProfileInput.value) {
+            profileErrorMessage.style.display = 'block';
+            profileErrorMessage.textContent = 'Please select a profile';
+            event.preventDefault()
+            return;
+        } else {
+            $('#loader-section').show();
+            selectedprofile = selectedProfileInput.value
+            // AJAX request to send OTP
+            $.ajax({
+                url: '{% url "forgot_pin" %}',  // Django view to hanmailsentdle OTP sending
+                type: 'POST',
+                data: {
+                    'selected_profile': selectedprofile,
+                    'forgot_pin': 1,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    
+                    if (response.success) {
+                        $('#loader-section').hide();
+                        profileErrorMessage.style.display = 'none';
+                        errorMessage.style.display = 'none';
+                        basicModal.show();
+                        otpModal.style.display = 'block';
+                        const paragraph = document.getElementById('mailsent');
+                        // Update its text content
+                        paragraph.textContent += email;
+                        startTimer();
+                        //$('#otpModal').modal('show'); // Show OTP modal
+                    } else {
+                        $('#emailError').text(response.error); // Show error if any
+                        $('#loader-section').hide();
+                        alert(response.error)
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#emailError').text('Something went wrong. Please try again.');
+                }
+            });
+    }
+    });        
+
+    // OTP Modal Logic
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const confirmButton = document.getElementById('confirmButton');
+    const otpModal = document.getElementById('basicModal');
+    const errorMsg = document.getElementById('error-msg');
+    const device_type = "{{device_type}}"
+
+    otpInputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            const value = e.target.value;
+
+            if (!/^\d+$/.test(value)) {
+                e.target.value = '';
+                return;
+            }
+
+            if (value.length > 1) {
+                e.target.value = value.slice(-1);
+            }
+
+            if (e.target.value.length === 1) {
+                const nextInput = otpInputs[index + 1];
+                if (nextInput) {
+                    nextInput.focus();
+                }
+            }
+
+            // Remove the red border when the user starts typing again
+            e.target.classList.remove('custom-invalid');
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace') {
+                if (e.target.value === '' && index > 0) {
+                    const previousInput = otpInputs[index - 1];
+                    previousInput.focus();
+                    previousInput.value = '';
+                }
+            }
+        });
+    });
+
+    const otpInputsss = document.querySelectorAll('.otp-input');
+
+    // Timer
+    function startTimer() {
+        let remainingTime = timerDuration;
+
+        resendOtpLink.style.pointerEvents = 'none';
+        resendOtpLink.textContent = `Resend PIN (00:${remainingTime}s)`;
+        resendOtpLink.style.color = '#9C9C9C';
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        timerInterval = setInterval(() => {
+            remainingTime--;
+
+            if (remainingTime > 0) {
+                resendOtpLink.textContent = `Resend PIN (00:${remainingTime.toString().padStart(2, '0')}s)`;
+            } else {
+                clearInterval(timerInterval);
+                resendOtpLink.textContent = 'Resend PIN';
+                resendOtpLink.style.pointerEvents = 'auto';
+                resendOtpLink.style.color = '#ADD8E6';
+            }
+        }, 1000);
+    }
+
+    $('#confirmButton').on('click', function() {
+        $('#loader-section').show();
+        debugger;
+        $('#error-msg').hide();
+        var url = ''
+        var selected_profile = selectedProfileInput.value;
+
+        var otp = $('.otp-input').map(function() {
+            return $(this).val();
+        }).get().join('');
+
+        let isValid = true;
+
+        otpInputs.forEach(input => {
+            if (input.value.trim() === '' || isNaN(input.value)) {
+                isValid = false;
+                input.classList.add('custom-invalid');
+            } else {
+                input.classList.remove('custom-invalid');
+            }
+        });
+
+        // Prevent the modal from closing if the OTP is not valid
+        if (!isValid) {
+            document.getElementById('error-msg').style.display = 'block';
+        } else {
+            document.getElementById('error-msg').style.display = 'none';
+        $.ajax({
+            url: '{% url "select_profile" %}', // Django view to handle OTP verification
+            type: 'POST',
+            data: {
+                'pin': otp,
+                'resetpin': 1,
+                'selected_profile': selected_profile,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    //console.log(url)
+                    basicModal.hide();
+                    $('#basicModal').modal('hide');
+                    $('#loader-section').hide();
+                    window.location.href = url;
+                    $('#error-msg').hide();
+
+                } else {
+                    $('#error-msg').text('Invalid PIN').show();
+                    otpInputsss.forEach(input => {
+                        input.value = '';
+                    });
+                }
+            }
+        });
+    }
+    });
+
+    // Event listener for Resend PIN button
+    resendOtpLink.addEventListener('click', () => {
+        $('#loader-section').hide();  
+        resendpin()
+    });
+
+    function resendpin() {
+        // Show a loading spinner or disable the resend button while the request is being processed
+        resendOtpLink.classList.add("disabled");
+        resendOtpLink.style.pointerEvents = "none";
+        resendOtpLink.textContent = "Sending...";
+        var selected_profile = selectedProfileInput.value;
+        $.ajax({
+            url: '{% url "forgot_pin" %}', // Django URL to handle resending OTP
+            type: 'POST',
+            data: {
+                'selected_profile': selected_profile,
+                'forgot_pin': 1,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    resendOtpLink.textContent = "Resend PIN (00:60s)";
+                    resendOtpLink.style.color = "inherit";
+                    startTimer();
+                    $('#loader-section').hide();                    
+                } else {
+                    $('#loader-section').hide();
+                    alert('Error: ' + response.error);
+                    resendOtpLink.textContent = "Resend PIN";
+                    resendOtpLink.style.pointerEvents = "auto";
+                    resendOtpLink.classList.remove("disabled");
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('An error occurred while resending the PIN. Please try again.');
+                resendOtpLink.textContent = "Resend PIN";
+                resendOtpLink.style.pointerEvents = "auto";
+                resendOtpLink.classList.remove("disabled");
+            }
+        });
+    }
+</script>
+
+<script>
+    {% comment %} error_msg = {{ incorrect_pin|default:"null" }}
+    const errorMessage = document.getElementById('error-message');
+    //console.log("eeeee", error_msg)
+    if (error_msg !== null){
+        errorMessage.textContent = 'Please enter the PIN';
+        errorMessage.style.display = 'block';
+        pinInput.classList.add('input-invalid');
+        //event.preventDefault()
+    } {% endcomment %}
+document.addEventListener('DOMContentLoaded', function () {
+    const profileButtons = document.querySelectorAll('.selProfilebtn');
+    const userNames = document.querySelectorAll('.user-name');
+    const pinInput = document.getElementById('pin-input');
+    const submitPinButton = document.getElementById('submit-pin'); 
+    const selectedProfileInput = document.getElementById('selected-profile');
+    const errorMessage = document.getElementById('error-message');
+    const forgotPinButton = document.querySelector('.forgot-password');
+    errorMessage.style.display = 'none';
+
+    let selectedUser = null;
+    let requiresPin = false;
+    profileButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            
+            const profileErrorMessage = document.getElementById('profile-error-message');
+            const incorrectpin_msg = document.getElementById("incorrect-pin-error")
+            profileErrorMessage.style.display = 'none';
+            incorrectpin_msg.style.display = 'none'
+
+            profileButtons.forEach(btn => btn.classList.remove('selected'));
+            userNames.forEach(name => name.style.display = 'none');
+            // Highlight the selected button
+            this.classList.add('selected');
+            this.nextElementSibling.style.display = 'block';
+            selectedProfileInput.value = this.value;
+            ////console.log(selectedProfileInput.value);
+
+            // Get selected user data
+
+            const parentDiv = this.closest('.user');
+            selectedUser = parentDiv.getAttribute('data-user');
+            requiresPin = parentDiv.getAttribute('data-requires-pin') === 'true'; 
+
+            // Adjust the PIN input and submit button based on requiresPin value
+            if (requiresPin) {
+                pinInput.removeAttribute("disabled");
+                pinInput.classList.remove('d-none');
+                errorMessage.style.display = 'none';
+                forgotPinButton.style.display = 'block';
+            } else {
+                pinInput.classList.add('d-none');
+                errorMessage.style.display = 'none';
+                forgotPinButton.style.display = 'none'
+            }
+
+        });
+
+    });   
+
+    submitPinButton.addEventListener('click', function () {
+        const profileErrorMessage = document.getElementById('profile-error-message');
+        //console.log(selectedUser)
+        if (!selectedProfileInput.value) {
+            profileErrorMessage.style.display = 'block';
+            profileErrorMessage.textContent = 'Please select a profile';
+            event.preventDefault()
+            return;
+        } else {
+            profileErrorMessage.style.display = 'none';
+
+        if (requiresPin) {
+            if (!pinInput.value.trim()) {
+                errorMessage.textContent = 'Please enter the PIN';
+                errorMessage.style.display = 'block';
+                pinInput.classList.add('input-invalid');
+                event.preventDefault();
+            } else {
+                errorMessage.style.display = 'none';
+                pinInput.classList.remove('input-invalid');
+            }
+        }
+    }
+    });
+});
+</script>
+<script>
+    document.getElementById('pin-input').addEventListener('input', function (e) {
+        // Allow only digits and restrict input to exactly 4 digits
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    });
+</script>
+<script>
+    // Assign the logout URL from Django's URL template tag
+    var logoutUrl = "{% url 'logout' %}";
+    //console.log("Logout URL:", logoutUrl);
+  
+    // Example: Use sendBeacon when the window unloads
+    window.addEventListener('unload', function() {
+        localStorage.setItem('logoutUser',  "True");
+        //window.location.href = logoutUrl;
+      navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+      
+    });
+  </script>
+</body>
+</html>

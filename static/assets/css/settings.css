@@ -1,0 +1,342 @@
+@charset "utf-8";
+
+/* CSS Document */
+@font-face {
+    font-family: Poppins;
+    src: url("../fonts/Poppins/Poppins-Regular.ttf");
+}
+
+@font-face {
+    font-family: PoppinsBold;
+    src: url("../fonts/Poppins/Poppins-Bold.ttf");
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: black;
+}
+
+.leftnavbar {
+    background-color: #141414;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    position: -webkit-sticky;
+    position: sticky;
+    top: 1.5rem;
+    border-radius: 15px;
+    width: 80px;
+    height: 645px;
+}
+
+.leftNavbar-items-avatar {
+    margin-bottom: 30px;
+}
+
+.leftNavbar-items-avatar img {
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.leftNavbar-items-home,
+.leftNavbar-items-bulb,
+.leftNavbar-items-user,
+.leftNavbar-items-settings {
+    margin: 10px 0;
+}
+
+.leftNavbar-items-settings {
+    margin-top: 220px;
+}
+
+.leftNavbar-items-home img,
+.leftNavbar-items-bulb img,
+.leftNavbar-items-user img,
+.leftNavbar-items-settings img {
+    width: 20px;
+    height: 61px;
+    cursor: pointer;
+}
+
+.leftNavbar-items-home:hover,
+.leftNavbar-items-bulb:hover,
+.leftNavbar-items-user:hover,
+.leftNavbar-items-settings:hover {
+    transform: scale(1.1);
+}
+
+.settings-topBtn {
+    color: var(--surface-on-surface, #EFEFEF);
+    font-family: Poppins;
+    font-size: 24px;
+    font-weight: bold;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    color: #595959;
+    filter: invert(0.5);
+    cursor: pointer;
+}
+
+.settings-input {
+    border-radius: 22px;
+    background: #141414;
+    border: none;
+    padding-left: 40px;
+}
+
+.settings-input:focus {
+    border-radius: 16px;
+    background: #141414;
+    border: none;
+    box-shadow: none;
+}
+
+ul.setting-navbar {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+}
+
+ul li {
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.liActive {
+    margin-bottom: 8px;
+    border-bottom: none !important;
+}
+
+.navItem-btn {
+    border: none;
+    box-shadow: none;
+    border-radius: 16px;
+    background-color: transparent;
+    padding: 0%;
+    margin: 0;
+}
+
+.navItemActive {
+    background: #141414;
+}
+
+.setting-navItem {
+    padding: 20px 10px 20px 10px;
+    height: 100%;
+    font-size: 16px;
+}
+
+.settings-subBtn {
+    border: none;
+    box-shadow: none;
+    width: 31%;
+}
+
+.delete-btn button {
+    background-color: #141414;
+    border: none;
+    color: #CF6679;
+}
+
+.delete-btn button:hover {
+    background-color: #141414;
+    border: none;
+    color: #CF6679;
+}
+
+.full-setting {
+    background-color: #141414;
+    border-radius: 10px;
+}
+
+.text-white {
+    font-size: 14px;
+}
+
+.text-purple {
+    font-size: 12px;
+}
+
+#submitButton {
+    color: #CF6679 !important;
+    border: 1px solid #CF6679;
+}
+
+.volume-range {
+    position: relative;
+}
+
+.volume-range-track {
+    position: absolute;
+    width: 92%;
+    height: 0.2vw;
+    background: #ccc;
+    border-radius: 25px;
+    background-color: white;
+}
+
+.range-point {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+}
+
+.range-point.hidden {
+    display: none;
+}
+
+.range-point.start {
+    left: 0;
+    transform: translateY(-50%) translateX(-50%);
+}
+
+.range-point.middle {
+    left: 50%;
+    transform: translateY(-50%) translateX(-50%);
+}
+
+.range-point.end {
+    right: 0;
+    transform: translateY(-50%) translateX(50%);
+}
+
+.range-point.active {
+    background-color: #7b46ff;
+    border: 2px solid white;
+}
+
+#oldPass::placeholder {
+    color: #595959;
+    opacity: 1;
+}
+
+/* Optionally, for cross-browser support */
+#oldPass:-ms-input-placeholder {
+    color: #595959;
+}
+
+#oldPass::-ms-input-placeholder {
+    color: #595959;
+}
+
+#oldPass::-webkit-input-placeholder {
+    color: #595959;
+}
+
+.delete-profile-buttons button.cancel {
+    background-color: #7B46FF;
+    border: none;
+    color: white;
+    border-radius: 10px;
+}
+
+.delete-profile-buttons button.delete {
+    background-color: transparent;
+    border: 2px solid #CF6679;
+    color: #CF6679;
+    border-radius: 10px;
+}
+
+.submit {
+    background-color: transparent;
+    color: #CF6679;
+    border: 2px solid #CF6679;
+    border-radius: 10px;
+}
+
+.edit-input::placeholder {
+    color: #595959 !important;
+    opacity: 1;
+}
+
+.edit-input2 {
+    background-color: transparent;
+}
+
+.edit-input2:focus {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.edit-input2::placeholder {
+    color: #595959 !important;
+    opacity: 1;
+}
+
+/* For extremely small screen devices (595px and below) */
+@media only screen and (max-width: 595px) {}
+
+/* Small screen devices (600px and above) */
+@media only screen and (min-width: 600px) {}
+
+/* Medium screen devices (768px and above) */
+@media only screen and (min-width: 768px) {
+    .settings-subBtn {
+        border: none;
+        box-shadow: none;
+        width: 25%;
+    }
+}
+
+/* Big screen devices (889px and above) */
+@media only screen and (min-width: 889px) {
+    .settings-subBtn {
+        border: none;
+        box-shadow: none;
+        width: 30%;
+    }
+}
+
+/* Extra big screen devices (1200px and above) */
+@media only screen and (min-width: 1024px) {
+    .settings-subBtn {
+        border: none;
+        box-shadow: none;
+        width: 25%;
+    }
+}
+
+/* Extra big screen devices (1200px and above) */
+@media only screen and (min-width: 1200px) {
+    .settings-subBtn {
+        border: none;
+        box-shadow: none;
+        width: 31%;
+    }
+}
+
+.w-70 {
+    width: 70%;
+}
+
+.card.is-selected {
+  border: 2px solid #6200ea;
+  border-radius: 10px;
+}

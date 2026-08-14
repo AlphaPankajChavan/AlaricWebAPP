@@ -1,0 +1,13 @@
+<svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="upload-cloud" clip-path="url(#clip0_2180_4693)">
+<path id="Vector" d="M21.8307 21.8333L16.4974 16.5L11.1641 21.8333" stroke="#7B46FF" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M16.5 16.5V28.5" stroke="#7B46FF" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M27.6808 25.0187C28.9812 24.3097 30.0085 23.1879 30.6006 21.8302C31.1926 20.4725 31.3157 18.9563 30.9504 17.5209C30.585 16.0855 29.7521 14.8127 28.583 13.9033C27.4139 12.9939 25.9752 12.4997 24.4941 12.4987H22.8141C22.4105 10.9377 21.6583 9.48846 20.614 8.26C19.5697 7.03154 18.2605 6.05581 16.7849 5.40615C15.3092 4.7565 13.7055 4.44982 12.0942 4.50919C10.483 4.56855 8.90618 4.99241 7.48232 5.7489C6.05847 6.50538 4.82464 7.57481 3.87358 8.87679C2.92253 10.1788 2.27901 11.6794 1.99139 13.2659C1.70378 14.8523 1.77956 16.4834 2.21304 18.0364C2.64652 19.5893 3.42641 21.0238 4.49409 22.232" stroke="#7B46FF" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M21.8307 21.8333L16.4974 16.5L11.1641 21.8333" stroke="#7B46FF" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<clipPath id="clip0_2180_4693">
+<rect width="32" height="32" fill="white" transform="translate(0.5 0.5)"/>
+</clipPath>
+</defs>
+</svg>

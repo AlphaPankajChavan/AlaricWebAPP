@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Screen</title>
+    <link rel="stylesheet" href="{% static 'bootstrap-5.3.1-dist/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/home-screen.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'assets/js/common_ajax.js' %}"></script>
+    <script>
+        var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
+         var logout = "{% url 'logout' %}";
+    </script>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="alert-new-fav mt-2 position-absolute" id="errorAlert" style="left: 40%; z-index: 100; display: none;">
+            <div class="alert-green py-3 px-4" style="background-color: #595959; border-radius: 10px;">
+              <img src="{% static 'assets/images/error-alert.svg' %}" alt="Error Icon">
+              <span id="alertMessage" class="px-3" style="color: white; font-size: 14px;"></span>
+            </div>
+        </div>
+    
+        <div class="alert-new-fav-2 d-flex align-items-center mt-2 d-none" style="position: absolute; left: 40%; z-index: 1000; width: 50%;" id="requestAlert">
+            <div class="alert-grey d-flex align-items-center p-2 mt-3 ms-4" style="left: 42.3%; z-index: 1000; border: 2px solid #707070; border-radius: 10px;"><span class="px-3"
+                    style="color: white; font-size: 14px;">Someone is requesting access</span>
+                <div>
+                    <button class="px-2 me-1"  id="denyButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #CF6679; border-radius: 5px;">✕</button>
+                    <button class="px-2 ms-1" id="allowButton"
+                        style="font-size: 20px; background-color: transparent; color: white; border: 1px solid #66BB6A; border-radius: 5px;">✓</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-2 col-lg-1 col-md-2 col-sm-2 mt-5 mb-5 ps-5">
+                <div class="leftnavbar">
+                    <div class="leftNavbar-items-avatar">
+                        <img src="{{ user_img }}" style="cursor: default;" />   <!-- made non-clickable -->
+                    </div>
+                    <div class="leftNavbar-items-home">
+                        <img src="{% static 'assets/images/active-home.svg' %}" role="button" />
+                    </div>
+                    <div class="leftNavbar-items-bulb">
+                        {% if device_type == 'vertix' %}
+                        <a href="{% url 'custom_presetOW1' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'custom_presetOW2' %}"><img src="{% static 'assets/images/bulb-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                    <div class="leftNavbar-items-user">
+                        <a href="{% url 'preset_library' %}"><img src="{% static 'assets/images/off-user.svg' %}" role="button" /></a>
+                    </div>
+                    <div class="leftNavbar-items-settings">
+                        {% if admin == 'True' %}
+                        <a href="{% url 'admin_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% else %}
+                        <a href="{% url 'user_account' %}"><img src="{% static 'assets/images/settings-icon.svg' %}" role="button" /></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-10 col-lg-10 col-md-9 col-sm-9">
+                <div class="row justify-content-center">
+                    <div class="home-screen-librabry mt-5 col-12 col-lg-4 col-sm-11 col-xs-11 col-md-9 ms-5">
+                        <h1 class="mt-3 ms-3">Home Screen</h1>
+                        <div class="home-screen">
+                            <div class="home-screen-heading">
+                                <h1 class="mt-3 ms-2 mb-3">State</h1>
+                                <div class="home-screen-main mt-2 mb-2">
+                                    {% if device_state == 1 %}
+                                    <button class="home-screen-btn selected" id="openBtn" selected>Open</button>
+                                    <button class="home-screen-btn" id="closeBtn">Close</button>
+                                    {% elif device_state == 2 %}
+                                    <button class="home-screen-btn" id="openBtn">Open</button>
+                                    <button class="home-screen-btn selected" id="closeBtn" selected>Close</button>
+                                    {% else %}
+                                    <button class="home-screen-btn" id="openBtn">Open</button>
+                                    <button class="home-screen-btn selected" id="closeBtn" selected>Close</button>
+                                    {% endif %} 
+                                </div>
+                            </div>
+
+                            <div class="home-screen-heading mt-4">
+                                <h1 class="mt-3 ms-2 mb-3">Mode</h1>
+                                <div class="home-screen-main mt-2 mb-2">
+                                    {% if mode == 3 %}
+                                    <button class="home-screen-btn selected" id="gamingBtn"  selected>Gaming</button>
+                                    <button class="home-screen-btn" id="workBtn">Work</button>
+                                    {% elif mode == 4 %}
+                                    <button class="home-screen-btn" id="gamingBtn">Gaming</button>
+                                    <button class="home-screen-btn selected" id="workBtn">Work</button>
+                                    {% else %}
+                                    <button class="home-screen-btn selected" id="gamingBtn" selected>Gaming</button>
+                                    <button class="home-screen-btn" id="workBtn">Work</button>
+                                    {% endif %}  
+                                </div>
+                            </div>
+                            <div class="home-screen-heading mt-4">
+                                <h1 class="mt-3 ms-2 mb-3">Brightness</h1>
+                                <div class="lights-range mt-3 mb-3 ms-2">
+                                    <img src="{% static 'assets/images/sun.svg' %}" alt="">
+                                    <div class="slidecontainer">
+                                        <div class="slider-ticks">
+                                            <span></span>
+                                            <span></span>
+                                            <span></span>
+                                            <span></span>
+                                            <span></span>
+                                        </div>
+                                        <input type="range" min="0" max="4" step="1" value="4" class="slider"
+                                            id="myRange">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lights-library mt-5 col-12 col-lg-7 col-md-8 col-sm-8">
+                        <div class="image-container mx-5">
+                            <div class="d-flex justify-content-center">
+                                <div class="center-buttons row justify-content-center">
+                                    <div class="col-8 d-flex justify-content-center mt-5">
+                                        <img id="mainImage" class="mt-3" src="{% static 'assets/images/screen2-work.svg' %}" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-center justify-content-space-between">
+                            <div class="operate-button d-flex justify-content-space-between mt-3 col-3">
+                                {% if sound == "ON" %}
+                                    <img id="soundImage" src="{% static 'assets/images/Sound=True.svg' %}" alt="" role="button">
+                                {% else %}
+                                    <img id="soundImage" src="{% static 'assets/images/Sound=False.svg' %}" alt="" role="button">
+                                {% endif %}
+                            </div>
+                            <div class="operate-button d-flex justify-content-space-between mt-3 col-3">
+                                {% if power_home == 1 %}
+                                <img id="switchImage" src="{% static 'assets/images/switchON.svg' %}" alt="" role="button">
+                                {% else %}
+                                <img id="switchImage" src="{% static 'assets/images/switchOFF.svg' %}" alt="" role="button">
+                                {% endif %}
+                            </div>
+                            <div class="operate-button d-flex justify-content-space-between mt-3 col-3">
+                                {% if light == "ON" %}
+                                    <img id="lightImage" src="{% static 'assets/images/Lights=True.svg' %}" alt="" role="button">
+                                {% else %}
+                                    <img id="lightImage" src="{% static 'assets/images/Lights=False.svg' %}" alt="" role="button">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>    
+    </div>    
+    <!-- loader Container start -->
+    <div id="loader-section" style="display: none;">
+        <div class="loader-container">
+          <div class="loader"></div>
+        </div>      
+    </div>
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <script>
+        var sound = "";
+        var light = "";
+        var power = "";
+        var state = "";
+        var mode = "";
+        var dataToSend = { };
+        var brightness = document.getElementById("myRange").value;
+        var power_state = {{ power_home|safe }};
+        var update = 0;
+        var powerupdate = 0;
+        var workBtn = document.getElementById("workBtn")
+        var gameBtn = document.getElementById("gamingBtn")
+        var openingBtn = document.getElementById("openBtn")
+        var closingBtn = document.getElementById("closeBtn")
+        if (power_state == 0){
+            power = "OFF"
+            document.body.classList.add("dull");
+            document.querySelector('.leftnavbar').classList.add("active");
+            switchImage.classList.add("active");
+            switchImage.src = "{% static 'assets/images/switchOFF.svg' %}"
+        } else if (power_state == 1){
+            power = "ON"
+            document.body.classList.remove("dull");
+            document.querySelector('.leftnavbar').classList.remove("active");
+            switchImage.classList.remove("active");
+            switchImage.src = "{% static 'assets/images/switchON.svg' %}"
+        }
+
+        function updateImage() {
+            const state = document.querySelector("#openBtn").classList.contains("selected") ? "open" : "close";
+            const mode = document.querySelector("#gamingBtn").classList.contains("selected") ? "gaming" : "work";
+            const image = document.getElementById("mainImage");
+
+            if (state === "open" && mode === "work") {
+                image.src = "{% static 'assets/images/screen2-work.svg' %}";
+            } else if (state === "open" && mode === "gaming") {
+                image.src = "{% static 'assets/images/screen2-gaming.svg' %}";
+            } else if (state === "close" && mode === "work") {
+                image.src = "{% static 'assets/images/screen2-close-work.svg' %}";
+            } else if (state === "close" && mode === "gaming") {
+                image.src = "{% static 'assets/images/screen2-close-gaming.svg' %}";
+            }
+        }
+
+        function previousState() {
+            //const state = document.querySelector("#openBtn").classList.contains("selected") ? "open" : "close";
+            //const mode = document.querySelector("#gamingBtn").classList.contains("selected") ? "gaming" : "work";
+            const image = document.getElementById("mainImage");
+            state = prestate;
+            mode = premode;
+
+            if (state === "open" && mode === "work") {
+                image.src = "{% static 'assets/images/screen2-work.svg' %}";
+            } else if (state === "open" && mode === "gaming") {
+                image.src = "{% static 'assets/images/screen2-gaming.svg' %}";
+            } else if (state === "close" && mode === "work") {
+                image.src = "{% static 'assets/images/screen2-close-work.svg' %}";
+            } else if (state === "close" && mode === "gaming") {
+                image.src = "{% static 'assets/images/screen2-close-gaming.svg' %}";
+            }
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+            // Function to select buttons and update their styles
+            function selectButton(buttons, selectedButtonId) {
+                buttons.forEach(button => {
+                    if (button.id === selectedButtonId) {
+                        button.classList.add("selected");
+                    } else {
+                        button.classList.remove("selected");
+                    }
+                });
+            }
+
+            // Set up event listeners for state buttons
+            const stateButtons = Array.from(document.querySelectorAll('#openBtn, #closeBtn'));
+            stateButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    selectButton(stateButtons, button.id);
+                    state = button.id === "openBtn" ? "open" : "close";
+                    postData();
+                    $('#loader-section').show(); 
+                    updateData();
+                    //console.log("==========================", state, power)         
+                });
+            });
+            
+
+            // Set up event listeners for mode buttons
+            const modeButtons = Array.from(document.querySelectorAll('#gamingBtn, #workBtn'));
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    selectButton(modeButtons, button.id);
+                    mode = button.id === "gamingBtn" ? "gaming" : "work";
+                    //$('#loader-section').show();
+                    showLoader();
+                    postData(); 
+                    update = 1
+                    updateData();
+                });
+            });
+            //updateImage();
+
+            // Event listener for brightness slider
+            const brightnessSlider = document.getElementById("myRange");
+            brightnessSlider.addEventListener('input', function () {
+                brightness = brightnessSlider.value;
+                postData(); // Send data when brightness is changed
+                updateData();
+            });
+
+            const switchImage = document.getElementById("switchImage");
+            let isDull = document.body.classList.contains("dull");
+            let switchOn = !isDull;
+
+            switchImage.addEventListener('click', function () {
+                isDull = !isDull;
+
+                if (isDull) {
+                    power = "OFF";
+                    powerupdate = 1;
+                    document.body.classList.add("dull");
+                    document.querySelector('.leftnavbar').classList.add("active");
+                    switchImage.classList.add("active");
+                    switchImage.src = "{% static 'assets/images/switchOFF.svg' %}";
+                } else {
+                    power = "ON";
+                    powerupdate = 1;
+                    document.body.classList.remove("dull");
+                    document.querySelector('.leftnavbar').classList.remove("active");
+                    switchImage.classList.remove("active");
+                    switchImage.src = "{% static 'assets/images/switchON.svg' %}";
+                }
+
+                switchOn = !switchOn;
+
+                postData();
+                updateData();
+
+                function updatepower() {
+                    powerupdate = 0;
+                }
+                setTimeout(updatepower, 5000);
+
+                showLoader();
+            });
+
+
+            const soundImage = document.getElementById("soundImage");
+            // let soundOn = true; // Initial state (assuming the original image is 'Sound=True.svg' %}')
+            let soundOn = sound;
+
+            soundImage.addEventListener('click', function () {
+                if (soundOn == "ON" || soundOn == 1) {
+                    sound = "OFF"
+                    soundImage.src = "{% static 'assets/images/Sound=False.svg' %}";
+                } else {
+                    sound = "ON"
+                    soundImage.src = "{% static 'assets/images/Sound=True.svg' %}";
+                }
+                soundOn = !soundOn; // Toggle the state
+                postData(); 
+                updateData();
+            });
+
+            const lightImage = document.getElementById("lightImage");
+            // let lightOn = true;
+            let lightOn = light;
+
+            lightImage.addEventListener('click', function () {
+                if (lightOn == "on" || lightOn == 1) {
+                    light = "OFF"
+                    lightImage.src = "{% static 'assets/images/Lights=False.svg' %}"
+                } else {
+                    light = "ON"
+                    lightImage.src = "{% static 'assets/images/Lights=True.svg' %}"
+                }
+                lightOn = !lightOn;
+                postData();
+                updateData();
+            });
+
+        });
+        function showLoader() {
+            $('#loader-section').removeAttr('style');
+            setTimeout(stop, 3000);
+          }
+      
+          function stop() {
+            let loader = $(".loader-container")[0];
+            loader.classList.remove("loader-container");
+            loader.classList.add("loader-container_none");
+            $("#loader-section").hide();
+            let emptyloader = $(".loader-container_none")[0];
+            if (emptyloader) {
+              emptyloader.classList.remove("loader-container_none");
+              emptyloader.classList.add("loader-container");
+            }
+          }
+
+        function updateData(){
+            dataToSend = {
+                state: state,
+                mode: mode,
+                power: power,
+                light: light,
+                sound: sound,
+                brightness: brightness
+            };
+        }
+        
+        // Function to get data fromfirmware
+        function getData() {        
+            setInterval(function(){
+                $.ajax({
+                    url: "{% url 'firmware_data' %}",
+                    method: "get",
+                    contentType: "application/json",
+                    success: function (data) {
+                        // Update UI based on server response
+                        if (data.redirect_url) {
+                            window.location.href = '{% url "login" %}';
+                        }
+
+                        var check_state = data.check_state
+                        var check_mode = data.check_mode
+                        var led_update = 2
+                        if (update == 1){
+                            var led_update = data.update_led 
+                        }
+                        var state_flag = data.state_flag    
+                        var led_update = data.update_led
+                        var check_power = data.check_power
+                        //var obstacle = data.obstacle
+                        var send_obstacle_response = data.send_obstacle_response
+                        console.log("send_obstacle_response =====", send_obstacle_response)
+                        //console.log("state_flag", state_flag)
+                        //console.log("power= ",power, check_power)
+                        //console.log("mode =", mode, check_mode, led_update)
+                        //console.log("state =", state, check_state)
+                        console.log("sound =",sound)                        
+                        console.log("light=", light)
+                        //console.log("brightness", brightness)
+                        //console.log("ffffffffffffffffffffff", powerupdate)
+                        if (state_flag == 3){
+                            if (state == "open" && check_state == 1){
+                                $('#loader-section').hide();
+                                //console.log("loader state open +++++++++++++++++++++++")
+                                updateImage();
+                            } else if(check_state == 2 && state == "open" && send_obstacle_response == 1){
+                                //alert message here 
+                                alert("Error: obstacle detected!");
+                                $('#loader-section').hide();
+                                //console.log("loader state open error -------------------------")
+                                prestate = "open"
+                                state = ''
+                                previousState();
+                            }
+                        }
+                        if (state_flag == 4){
+                            if (state == "close" && check_state == 2){
+                                $('#loader-section').hide();
+                                //console.log("loader state close +++++++++++++++++++++++++++++++++")
+                                updateImage();
+                            } else if (state == "close" && check_state == 1 && send_obstacle_response == 2){
+                                //alert message here
+                                alert("Error: obstacle detected!");
+                                $('#loader-section').hide();
+                                //console.log("loader state close error ------------------")
+                                prestate = "open"
+                                state = ''
+                                previousState();
+                            }
+                        }
+
+                        if (mode == "gaming" && check_mode == 4 && led_update == 0){
+                            $('#loader-section').hide();
+                            //console.log("mode game ")
+                            updateImage();
+                            update = 0
+                            //console.log("============================= game mode")
+                        } 
+                        if (mode == "work" && check_mode == 3 && led_update == 0){
+                            $('#loader-section').hide();
+                            //console.log("=======================================mode work ")
+                            updateImage();
+                            update = 0
+                        }
+
+                        // logic for capsense
+                        if (check_power == 0 && power == "ON" && powerupdate != 1){
+                            debugger;
+                            power = "OFF"
+                            document.body.classList.add("dull");
+                            document.querySelector('.leftnavbar').classList.add("active");
+                            switchImage.classList.add("active");
+                            switchImage.src = "{% static 'assets/images/switchOFF.svg' %}"
+                            updateImage();
+                        }
+                        if (check_power == 1 && power == "OFF" && powerupdate != 1){
+                            debugger;
+                            power = "ON"
+                            document.body.classList.remove("dull");
+                            document.querySelector('.leftnavbar').classList.remove("active");
+                            switchImage.classList.remove("active");
+                            switchImage.src = "{% static 'assets/images/switchON.svg' %}"
+                            updateImage();
+                            
+                        }
+                        if (check_mode == 4){
+                            mode = ""
+                            premode = "work"
+                            prestate = state
+                            gameBtn.classList.remove("selected");
+                            workBtn.classList.add("selected");
+                            previousState();
+                        }
+                        if (check_mode == 3){
+                            mode=""
+                            premode = "gaming"
+                            prestate = state
+                            workBtn.classList.remove("selected");
+                            gameBtn.classList.add("selected");
+                            previousState();
+                        }
+
+                        if (check_state == 1){
+                            premode = mode
+                            prestate = "open"
+                            closingBtn.classList.remove("selected");
+                            openingBtn.classList.add("selected");
+                            previousState();
+                        }
+                        if (check_state == 2){
+                            premode = mode
+                            prestate = "close"
+                            openingBtn.classList.remove("selected");
+                            closingBtn.classList.add("selected");
+                            previousState();
+                        }
+
+                    },
+                    error: function (error) {
+                        console.error("Failed to load data:", error);
+                    }
+                });
+            },1000);
+        }
+
+        function postData() {
+            //console.log("data from dashboard", dataToSend)
+            //console.log("power=  post ++++++++",power)
+            //console.log("mode = post ++++++++", mode)
+            //console.log("state = post ++++++++", state)
+            //console.log("sound = post ++++++++",sound)
+            //console.log("light= post ++++++++", light)
+            //console.log("brightness post ++++++++", brightness)
+                $.ajax({
+                    url: "{% url 'user_data' %}",
+                    method: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({state: state, mode: mode, power: power, 
+                        light: light, sound: sound, brightness: brightness}),
+                    success: function (data) {
+                        //console.log("Data received")
+                    },
+                    error: function (error) {
+                        console.error("Failed to load data:", error);
+                }
+            });
+        }
+        
+        $(document).ready(function() {
+			getData();
+		});
+    </script>
+    <script>
+        // Assign the logout URL from Django's URL template tag
+        var logoutUrl = "{% url 'logout' %}";
+        //console.log("Logout URL:", logoutUrl);
+      
+        // Example: Use sendBeacon when the window unloads
+        window.addEventListener('unload', function() {
+            localStorage.setItem('logoutUser',  "True");
+            //window.location.href = logoutUrl;
+          navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
+          
+        });
+      </script>
+</body>
+</html>

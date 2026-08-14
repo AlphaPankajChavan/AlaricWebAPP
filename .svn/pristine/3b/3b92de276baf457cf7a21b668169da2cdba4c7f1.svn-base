@@ -1,0 +1,796 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+:root {
+    --purple: #7B46FF;
+    --white: #F1F1F1;
+    --grey: #121212;
+}
+
+/* width */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #1E1E1E;
+    border-radius: 10px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: var(--purple);
+    border-radius: 10px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: var(--purple);
+    border-radius: 10px;
+}
+
+body {
+    background-color: black;
+}
+
+.leftnavbar {
+    background-color: #141414;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    position: -webkit-sticky;
+    position: sticky;
+    top: 1.5rem;
+    border-radius: 15px;
+    width: 80px;
+    height: 645px;
+}
+
+.leftNavbar-items-avatar {
+    margin-bottom: 30px;
+}
+
+.leftNavbar-items-avatar img {
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.leftNavbar-items-home,
+.leftNavbar-items-bulb,
+.leftNavbar-items-user,
+.leftNavbar-items-settings {
+    margin: 10px 0;
+}
+
+.leftNavbar-items-settings {
+    margin-top: 220px;
+}
+
+.leftNavbar-items-home img,
+.leftNavbar-items-bulb img,
+.leftNavbar-items-user img,
+.leftNavbar-items-settings img {
+    width: 20px;
+    height: 61px;
+    cursor: pointer;
+}
+
+.leftNavbar-items-home:hover,
+.leftNavbar-items-bulb:hover,
+.leftNavbar-items-user:hover,
+.leftNavbar-items-settings:hover {
+    transform: scale(1.1);
+}
+
+.alert-new-fav {
+    position: absolute;
+    left: 40%;
+    z-index: 1000;
+}
+
+.alert-green {
+    left: 42.3%;
+    z-index: 1000;
+    border: 2px solid green;
+    border-radius: 10px;
+}
+
+.alert-red {
+    left: 42.3%;
+    z-index: 1000;
+    border: 2px solid red;
+    border-radius: 10px;
+}
+
+.main-content {
+    padding: 10px;
+}
+
+.lights-library {
+    color: #efefef;
+}
+
+.lights-library h1 {
+    font-size: 20px;
+}
+
+.lights {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+
+.lights-heading {
+    position: relative;
+    background-color: #141414;
+    padding: 7px;
+    border-radius: 10px;
+    width: 100%;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+#toggleLightsContent {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+
+
+
+/* Container for the toggle */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+ 
+/* Hide default checkbox */
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+ 
+/* The track */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #000000;
+    border-radius: 15px;
+    width: 100%;
+    height: 100%;
+    transition: background-color 0.3s;
+    border: 1px solid white;
+}
+ 
+/* The circular slider */
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 0.9px;
+    /* right: 10px; */
+    bottom: 1.45px;
+    background-color: #7B46FF;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+ 
+/* Toggled state */
+.toggle-switch input:checked+.slider {
+    background-color: #000000;
+}
+ 
+.toggle-switch input:checked+.slider {
+    background-color: #000000;
+}
+ 
+.toggle-switch input:checked+.slider::before {
+    transform: translateX(26px);
+}
+
+
+
+
+
+
+.lights-heading h1 {
+    font-size: 16px;
+}
+
+h2 {
+    font-size: 14px;
+    color: #fff;
+}
+
+.form-check-input {
+    position: relative;
+    width: 34px;
+    height: 21px;
+    appearance: none;
+    background: #000000;
+    border-radius: 10px;
+    cursor: pointer;
+    outline: none;
+}
+
+.form-switch .form-check-input {
+    background-image: none;
+}
+
+.form-check-input:checked {
+    background: #000000;
+}
+
+.form-switch .form-check-input {
+    width: 1.8em;
+}
+
+.form-check-input::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #6200ea;
+    border-radius: 50%;
+}
+
+.form-check-input:checked::before {
+    transform: translateX(14px);
+}
+
+.lights-range {
+    position: relative;
+}
+
+.range-track {
+    position: absolute;
+    width: 92%;
+    height: 10px;
+    background: #ccc;
+    border-radius: 25px;
+    background-color: white;
+}
+
+.range-point {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.range-point.hidden {
+    display: none;
+}
+
+.range-point.start {
+    left: 0;
+    transform: translateY(-50%) translateX(-50%);
+}
+
+.range-point.middle {
+    left: 50%;
+    transform: translateY(-50%) translateX(-50%);
+}
+
+.range-point.end {
+    right: 0;
+    transform: translateY(-50%) translateX(50%);
+}
+
+.range-point.active {
+    border: 2px solid white;
+}
+
+.range-point-fav {
+    display: flex;
+    justify-content: space-between;
+}
+
+.range-point-fav .range-point-1,
+.range-point-fav .range-point-2,
+.range-point-fav .range-point-3,
+.range-point-fav .range-point-4,
+.range-point-fav .range-point-5 {
+    height: 43px;
+    width: 43px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.lights-range {
+    position: relative;
+}
+
+.lights-multirange {
+    width: 100%;
+    height: 30px;
+    border-radius: 5px;
+    align-items: center;
+    justify-content: center;
+}
+
+.color-block {
+    flex: 1;
+    height: 100%;
+    width: 40px;
+    height: 40px;
+    border: 2px solid transparent;
+}
+
+.color-block.selected {
+    border-color: white;
+}
+
+/* colors in color palette */
+.color-1 {
+    background-color: #FF0000;
+}
+
+.color-2 {
+    background-color: #FF3D00;
+}
+
+.color-3 {
+    background-color: #FF6B00;
+}
+
+.color-4 {
+    background-color: #FF8A00;
+}
+
+.color-5 {
+    background-color: #FFB800;
+}
+
+.color-6 {
+    background-color: #FFD600;
+}
+
+.color-7 {
+    background-color: #FFF500;
+}
+
+.color-8 {
+    background-color: #BDFF00;
+}
+
+.color-9 {
+    background-color: #80FF00;
+}
+
+.color-10 {
+    background-color: #00FF29;
+}
+
+.color-11 {
+    background-color: #00FFA3;
+}
+
+.color-12 {
+    background-color: #00F0FF;
+}
+
+.color-13 {
+    background-color: #00E0FF;
+}
+
+.color-14 {
+    background-color: #00C2FF;
+}
+
+.color-15 {
+    background-color: #00A3FF;
+}
+
+.color-16 {
+    background-color: #0057FF;
+}
+
+.color-17 {
+    background-color: #0500FF;
+}
+
+.color-18 {
+    background-color: #6100FF;
+}
+
+.color-19 {
+    background-color: #AD00FF;
+}
+
+.color-20 {
+    background-color: #FF00F5;
+}
+
+.color-21 {
+    background-color: #FF008A;
+}
+
+.color-22 {
+    background-color: #FF005C;
+}
+
+/* Container for the image and buttons */
+.image-container {
+    align-items: center;
+    margin-top: 15px;
+}
+
+.exterior-image,
+.interior-image {
+    margin-top: 20px;
+}
+
+.image-container button {
+    background-color: black;
+    color: #6200ea;
+    border: 2px solid #6200ea;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Center buttons */
+.center-buttons {
+    gap: 30px;
+    color: #6200ea;
+}
+
+/* Left buttons */
+.left-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 70px;
+    color: #6200ea;
+}
+
+/* Right buttons */
+.right-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 70px;
+    color: #6200ea;
+}
+
+.error-message {
+    color: #CF6679;
+    font-size: 14px;
+    display: none;
+}
+
+/* Add red border for invalid input */
+.input-invalid {
+    border: 2px solid red !important;
+}
+
+@media (min-width: 767px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for smaller screens */
+    }
+}
+
+@media (max-width: 768px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for smaller screens */
+    }
+}
+
+@media (min-width:1000px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for smaller screens */
+    }
+}
+
+@media (max-width: 1001px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for smaller screens */
+    }
+}
+
+@media (min-width: 1200px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for larger screens */
+    }
+}
+
+@media (max-width:1201px) {
+    .image-container button {
+        font-size: 1vw; /* Adjust for larger screens */
+    }
+}
+
+/* Image styling */
+.image-container img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Hover Buttons */
+.image-container button:hover {
+    background-color: #6200ea;
+    color: #000000;
+}
+
+/* Active Buttons */
+.image-container button.active {
+    background-color: #6200ea;
+    color: #000000;
+}
+
+.change-button button {
+    background-color: #000000;
+    color: white;
+    border: none;
+    padding: 5px 5px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.change-button button.active {
+    background-color: #000000;
+}
+
+.save-button button {
+    background-color: black;
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    border: 2px solid #6200ea;
+    font-weight: bold;
+}
+
+.save-button button:hover {
+    background-color: #6200ea;
+}
+
+.btn-check:checked+.btn,
+.btn.active,
+.btn.show,
+.btn:first-child:active,
+:not(.btn-check)+.btn:active {
+    color: var(--bs-btn-active-color);
+    background-color: black;
+    border-color: #6200ea;
+}
+
+/* General Modal Styles */
+#basicModal .modal-dialog {
+    width: 55vw;
+    height: 100vh;
+    margin: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    border-radius: 0;
+}
+
+#basicModal .modal-content {
+    height: 100%;
+    border-radius: 0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    background-color: white;
+}
+
+#basicModal .modal-header {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0;
+}
+
+#basicModal .modal-header .btn-close {
+    margin-left: -10px;
+    margin-top: -10px;
+    background-color: transparent;
+    border: none;
+}
+
+#basicModal .modal-body .modal-title {
+    color: #6c63ff;
+    font-weight: 500;
+}
+
+#basicModal .modal-body .form-control {
+    border: 2px solid #d3baf9;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: #f9f9ff;
+    font-size: 14px;
+}
+
+#basicModal .modal-footer {
+    display: flex;
+    padding-top: 20px;
+    padding-bottom: 0;
+    border: none;
+    width: 100%;
+    gap: 7px;
+    position: absolute;
+    bottom: 10px;
+    right: 0px;
+}
+
+#basicModal .modal-footer .btn {
+    flex: 1;
+    border-radius: 7px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+#basicModal .btn-primary {
+    background-color: #6c63ff;
+    border-color: #6c63ff;
+    color: white;
+}
+
+#basicModal .btn-outline-primary {
+    border-color: #6c63ff;
+    color: #6c63ff;
+    background-color: transparent;
+}
+
+/* General Modal1 Styles */
+#basicModal1 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: 10px;
+}
+
+#basicModal1 .modal-dialog {
+    width: 45vh;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    border-radius: 10px;
+}
+        
+           
+
+
+#basicModal1 .modal-content {
+    height: auto;
+    border-radius: 0;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    background-color: white;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+        
+           
+
+
+.modal-body1 h5 {
+    text-align: center;
+    color: #6100FF;
+}
+
+#basicModal1 .modal-header {
+    display: flex;
+    justify-content: flex-start;
+    padding: 0;
+}
+
+#basicModal1 .modal-body1 .modal-title1 {
+    color: #6c63ff;
+    font-weight: 500;
+}
+
+#basicModal1 .modal-footer1 {
+    display: flex;
+    padding-bottom: 0;
+    border: none;
+    width: 100%;
+    gap: 7px;
+}
+
+#basicModal1 .modal-footer1 .btn {
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+#basicModal1 .btn-primary {
+    background-color: #6c63ff;
+    border-color: #6c63ff;
+    color: white;
+}
+
+#basicModal1 .btn-outline-primary {
+    border-color: #6c63ff;
+    color: black;
+    background-color: transparent;
+}
+
+/* Add red border for invalid input */
+.input-invalid {
+    border: 2px solid red !important;
+}
+
+.error-message {
+    color: #CF6679;
+    font-size: 10px;
+    display: none;
+}
+
+@media (min-width: 767px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for smaller screens */
+
+    }
+} 
+
+@media (max-width: 768px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for smaller screens */
+    }
+} 
+
+@media (min-width:1000px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for smaller screens */
+    }
+} 
+
+@media (max-width: 1001px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for smaller screens */
+    }
+} 
+
+@media (min-width: 1200px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for larger screens */
+    }
+} 
+
+@media (max-width:1201px) {
+    .image-container button {
+        font-size: 1vw;
+        /* Adjust for larger screens */
+    }
+}
