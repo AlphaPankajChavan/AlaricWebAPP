@@ -65,7 +65,7 @@
                 white-space: nowrap;width: 100px;">{{profile.nickName}}</div>
             </div>
         {% endfor %} 
-        {% if profile_data|length < 4 %}
+        <!-- {% if profile_data|length < 4 %}
         <a href="{% url 'create_profile' %}">
         <div class="user" data-user="user4">
             <button class="rounded-50 bg-grey selProfilebtn">
@@ -73,7 +73,20 @@
             </button>
         </div>
         </a>
-        {% endif %}
+        {% endif %} -->
+
+        {% with profile_count=profile_data|length %}
+    {% if profile_count == 1 %}
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user2"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user3"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user4"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+    {% elif profile_count == 2 %}
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user3"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user4"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+    {% elif profile_count == 3 %}
+        <a href="{% url 'create_profile' %}"><div class="user" data-user="user4"><button class="rounded-50 bg-grey selProfilebtn"><img src="{% static 'assets/images/+add.svg' %}"></button></div></a>
+    {% endif %}
+{% endwith %}
     </div>
     <form method="post">
         {% csrf_token %}

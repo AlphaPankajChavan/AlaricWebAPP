@@ -11,7 +11,7 @@
     <script src="{% static 'assets/js/common_ajax.js' %}"></script>
     <script>
         var NOTIFY_AJAX_URL = "{% url 'notify_ajax' %}";
-         var logout = "{% url 'logout' %}";
+        var logout = "{% url 'logout' %}";
     </script>
 </head>
 <body>
@@ -152,11 +152,9 @@
                                         class="d-flex justify-content-center col-12 col-lg-12 col-md-12 col-sm-12 mt-5" style="height: 75px;">
                                         <!-- Center Button -->
                                         <div class="center-buttons d-flex justify-content-center gap-8" >
-<!--                                            <div class="center-buttons">-->
-                                                <button class="stripBtn" id="08">Center<br>Top</button>
-                                                <button class="stripBtn" id="07">Center<br> Middle</button>
-                                                <button class="stripBtn" id="06">Center<br> Bottom</button>
-<!--                                            </div>-->
+                                            <button class="stripBtn" id="08">Center<br>Top</button>
+                                            <button class="stripBtn" id="07">Center<br> Middle</button>
+                                            <button class="stripBtn" id="06">Center<br> Bottom</button>
                                         </div>
                                     </div>
 
@@ -273,6 +271,15 @@
     var edit = "{{ edit }}";
     var strips = {};  // Store settings for each strip
     var newActive = [];
+    // Global flag to track changes
+    var hasChanges = false;
+
+    // Function to mark that changes have been made
+    function markChanges() {
+        hasChanges = true;
+        console.log("Changes detected");
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const gradientInput = document.getElementById('flexSwitchCheckChecked');  // gradient input
         const rangePoints = document.querySelectorAll('.range-point'); // colors 
@@ -298,11 +305,12 @@
         const randomColors = ['#FF3D00', '#FFB800', '#FFB800', '#00C2FF', '#FF00F5'];
         applyRandomColors();
         updateRangePoints();
-        //gradientInput.addEventListener('change', updateRangePoints); // toggle between gradient and solid
+
+        // Track gradient toggle changes
         gradientInput.addEventListener('change', function () {
+            markChanges();
             const isSolid = gradientInput.checked;
             if (!isSolid) {
-                //console.log('Gradient mode enabled.');
                 rangePoints.forEach(point => point.classList.remove('hidden'));
                 applyGradient(
                     selectedColors.start,
@@ -311,7 +319,6 @@
                 );
             } else {
                 rangePoints.forEach(point => point.classList.add('hidden'));
-                //console.log('Solid mode enabled.');
                 const solidColor = selectedColors.start;
                 selectedColors.start = solidColor;
                 selectedColors.middle = solidColor;
@@ -326,6 +333,7 @@
                 }
             });
         });
+
         function shuffleColors(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -351,13 +359,9 @@
                 applyGradient(defSelectedcolors.start, defSelectedcolors.middle, defSelectedcolors.end);
                 rangeTrack.style.backgroundImage = `linear-gradient(to right, rgb(255, 55, 55), rgb(255,122,0), rgb(255,214,0))`;
             }    
-            //console.log('def============', defSelectedcolors)
-            //console.log("select colors=====", selectedColors)
         }
 
         function applySolidColor(color) {
-            // rangeTrack.style.backgroundColor = color;
-            // rangeTrack.style.backgroundImage = '';
             rangeTrack.style.backgroundImage = "";
             rangeTrack.style.backgroundColor = selectedColors.start;
         }
@@ -368,13 +372,10 @@
                 middle: document.querySelector('.range-point.middle'),
                 end: document.querySelector('.range-point.end')
             };
-            //console.log(startColor, middleColor, endColor, "dddddddddddd")
         
-            // Check and apply color for each range point
             if (startColor !== 'rgb(000, 000, 000)' && rangePoints.start) {
                 rangePoints.start.style.backgroundColor = startColor;
             } else {
-                //console.log('Start color is black, not changing.');
                 startColor = defSelectedcolors.start;
             }
         
@@ -382,52 +383,52 @@
                 rangePoints.middle.style.backgroundColor = middleColor;
             } else {
                 middleColor = defSelectedcolors.middle;
-                //console.log('Middle color is black, not changing.');
             }
         
             if (endColor !== 'rgb(000, 000, 000)' && rangePoints.end) {
                 rangePoints.end.style.backgroundColor = endColor;
             } else {
-                //console.log('End color is black, not changing.');
                 endColor = defSelectedcolors.end;
             }
         
-            // Update the gradient on the range track
             rangeTrack.style.backgroundImage = `linear-gradient(to right, ${startColor}, ${middleColor}, ${endColor})`;
             rangeTrack.style.backgroundColor = '';
         }        
 
+        // Track color block clicks
         colorBlocks.forEach(block => {
             block.addEventListener('click', function () {
-               colorBlocks.forEach(b => b.classList.remove('selected'));
-               this.classList.add('selected');
-               selectColor(window.getComputedStyle(this).backgroundColor);
-               //console.log("colors range point:", window.getComputedStyle(this).backgroundColor)
-               addRecentColor(window.getComputedStyle(this).backgroundColor);
-               //console.log("fav changed")
-           });
-       });
+                markChanges();
+                colorBlocks.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectColor(window.getComputedStyle(this).backgroundColor);
+                addRecentColor(window.getComputedStyle(this).backgroundColor);
+            });
+        });
 
-       recentColors.forEach(recent => {
+        // Track recent color clicks
+        recentColors.forEach(recent => {
             recent.addEventListener('click', function () {
-               colorBlocks.forEach(b => b.classList.remove('selected'));
-               this.classList.add('selected');
-               selectColor(this.style.backgroundColor);
-           });
-       });
+                markChanges();
+                colorBlocks.forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectColor(this.style.backgroundColor);
+            });
+        });
 
-       rangePoints.forEach(point => {
-           point.addEventListener('click', function () {
+        // Track range point clicks
+        rangePoints.forEach(point => {
+            point.addEventListener('click', function () {
+                markChanges();
                 activeRangePoint = point.classList.contains('start') ? 'start' :
                 point.classList.contains('middle') ? 'middle' : 'end';
-               rangePoints.forEach(p => p.classList.remove('active'));
-               this.classList.add('active');               
-               //selectColor('rgb(000, 000, 000)');
-               //console.log("range point selected")
-           });
-       });
+                rangePoints.forEach(p => p.classList.remove('active'));
+                this.classList.add('active');               
+            });
+        });
 
         function toggleMode() {
+            markChanges();
             const internal = document.getElementById("internal");
             const external = document.getElementById("external");
             const changestrips = document.getElementById("changeStrips");
@@ -435,19 +436,19 @@
             if (internal.classList.contains('d-none')) {
                 internal.classList.remove('d-none');
                 external.classList.add('d-none');
-                changestrips.src = "{% static 'assets/images/external button.svg' %}"   // exterior
+                changestrips.src = "{% static 'assets/images/external button.svg' %}"
             }
             else {
                 internal.classList.add('d-none');
                 external.classList.remove('d-none');
-                changestrips.src = "{% static 'assets/images/internal button.svg' %}"   // interior
+                changestrips.src = "{% static 'assets/images/internal button.svg' %}"
             }
         }
-        //Event listeners for both the button and the image
+
         document.getElementById('toggleButton').addEventListener('click', toggleMode);
 
-        function selectColor(color) {
-            // START - Updated to check if any light button is active
+        // Make selectColor globally accessible
+        window.selectColor = function(color) {
             if (activeButtons.length === 0 && newActive.length === 0) {
                 let alert = document.getElementById("alert-msg");
                 alert.classList.remove("d-none");
@@ -457,7 +458,6 @@
                 return;
             }
 
-            // START - Check if any range point is active
             if (!gradientInput.checked && !activeRangePoint) {
                 let alert2 = document.getElementById("alert-msg-pin");
                 alert2.classList.remove("d-none");
@@ -466,7 +466,8 @@
                 }, 2000);
                 return;
             }
-            // END - Check if any range point is active
+
+            markChanges(); // Mark changes when color is selected
             lastSelectedColor = color;
             if (gradientInput.checked) {
                 selectedColors.start = lastSelectedColor;
@@ -488,7 +489,6 @@
             newActive.forEach((button) => {
                 activeID = button.id
                 if (!strips[activeID]) {
-                    // Initialize with default colors and settings
                     strips[activeID] = {
                         markerColors: {
                             start: 'rgb(000, 000, 000)', 
@@ -506,10 +506,8 @@
 
             if (activeStripId) {
                 strips[activeStripId].markerColors = { ...selectedColors };
-                    strips[activeStripId].gradient = gradientInput.checked;
-
+                strips[activeStripId].gradient = gradientInput.checked;
             }
-            //console.log("Strips=====", selectedColors)
         }
 
         function updateRangePointColor(point, color) {
@@ -517,7 +515,6 @@
             if (rangePoint) {
                 rangePoint.style.backgroundColor = color;
             }
-            //console.log(rangePoint, "eeeeeeeeeeeee")
         }
 
         function addRecentColor(color) {
@@ -531,7 +528,6 @@
             const favColors = Array.from(recentColors).map(block => block.style.backgroundColor);            
         }
 
-        // When a strip button is deselected, retain the last colors applied to it
         function updateActiveStripSettings() {
             if (activeStripId) {
                 strips[activeStripId].markerColors = { ...selectedColors };
@@ -541,54 +537,43 @@
             }
         }
 
+        // Track strip button clicks
         $('.stripBtn').on('click', function () {
+            markChanges();
             const button = $(this);
             activeStripId = button.attr('id');
 
             const isActive = this.classList.contains('active');
             if (isActive) {
-                //updateActiveStripSettings();
                 this.classList.remove('active');
                 activeButtons = activeButtons.filter(b => b !== this);
                 newActive = newActive.filter(b => b !== this);                        
-                //console.log(" deactivated strip = ", this)
             } else {
                 this.classList.add('active');
-                //activeButtons.push(this);
                 newActive.push(this);
-                // Get the ID of the clicked button (strip ID)n pranita
                 const button = $(this);
                 activeStripId = button.attr('id');
-                if (!gradientInput.checked) { // Gradient mode
+                if (!gradientInput.checked) {
                     const gradient = `linear-gradient(to right, ${selectedColors.start}, ${selectedColors.middle}, ${selectedColors.end})`;
                 } 
             }
-            //console.log('active==', activeButtons)
-            //console.log('---', newActive)
-            
         });
 
         function applyRecentColorsToActiveStrips() {                
-            // Iterate over all active buttons
             activeButtons.forEach(button => {
                 const stripId = button.id;        
-                // Check if the strip exists in the strips dictionary
                 if (strips[stripId]) {
-                    // Update the strip's colors with recent colors
-                    if (!gradientInput.checked) { // Gradient mode
+                    if (!gradientInput.checked) {
                         const gradient = `linear-gradient(to right, ${selectedColors.start}, ${selectedColors.middle}, ${selectedColors.end})`;
-                        // Apply the recent colors to the strip's settings
                         strips[stripId].markerColors.start = selectedColors.start;
                         strips[stripId].markerColors.middle = selectedColors.middle;
                         strips[stripId].markerColors.end = selectedColors.end;
                         strips[stripId].gradient = $('input[name="gradient"]').is(':checked');
-                    } else { // Solid mode
-                        // Apply the recent colors to the strip's settings
+                    } else {
                         strips[stripId].markerColors.start = lastSelectedColor;
                         strips[stripId].markerColors.middle = lastSelectedColor;
                         strips[stripId].markerColors.end = lastSelectedColor;
                         strips[stripId].gradient = $('input[name="gradient"]').is(':checked');
-                        
                     }
                 }
             });
@@ -596,13 +581,11 @@
 
         function loadStripSettings(stripId) {
             const stripSettings = strips[stripId];            
-            // Update the color pickers or preview UI (rangeTrack) with the strip's colors
             selectedColors = stripSettings.markerColors;
             $('input[name="gradient"]').prop('checked', stripSettings.gradient);
-                updateRangePoints();
+            updateRangePoints();
         }
 
-        // Collect the data from all strips to send to the server
         function collectData() {
             applyRecentColorsToActiveStrips();
             Object.keys(strips).forEach(function(id) {
@@ -627,11 +610,9 @@
             };
         }
 
-        // Ajax call to send data to firmware
         function sendData() {                
             setInterval(function () {
                 var data = collectData();
-                ////console.log('Sending data:', data);
                 document.getElementById('presetdata').value = JSON.stringify({"data": data, "edit": edit});
                 $.ajax({
                     url: '{% url "preset_data" %}',
@@ -642,7 +623,6 @@
                         if (response.redirect_url) {
                             window.location.href = '{% url "login" %}';
                         }
-                        //console.log('Data sent successfully:', response);
                     },
                     error: function (error) {
                         console.error('Error sending data:', error);
@@ -651,7 +631,6 @@
             }, 2000);
         }
 
-        // start call 
         sendData();
     });
 
@@ -665,9 +644,7 @@
         const inputpresetname = document.getElementById("input-preset-name");
 
         getStartedButton.addEventListener('click', function () {
-            // debugger;
             var data = document.getElementById("presetdata").value
-            //console.log(newActive)
             if (newActive.length != 0 && Object.keys(strips).length === 0){
                 let alert = document.getElementById("alert-msg-color");
                 alert.classList.remove("d-none");
@@ -684,6 +661,14 @@
                 basicModal.show();
             }            
         });
+
+        // Track preset name input changes
+        inputpresetname.addEventListener('input', function() {
+            if (this.value !== '') {
+                markChanges();
+            }
+        });
+
         confirmButton.addEventListener('click', function () {
             if (inputpresetname.value == '') {
                     errorMessage.textContent = 'Please enter the Preset Name';
@@ -694,7 +679,6 @@
                 var data = document.getElementById("presetdata").value
                 var presetname = document.getElementById("input-preset-name").value
 
-                // Send AJAX request to the server
                 $.ajax({
                     type: 'POST',
                     url: '{% url "custom_presetOW2"  %}', 
@@ -709,6 +693,8 @@
                                 imageContainer.style.display = 'none';
                                 overlay.style.display = 'none';
                             }, 3000);
+                            // Reset changes flag on successful save
+                            hasChanges = false;
                             window.location.href = '{% url "preset_library" %}';
                             localStorage.setItem('successMessage', "Preset added.");
                         } else{
@@ -716,55 +702,80 @@
                         }    
                     },
                     error: function(xhr, status, error) {
-                        ////console.log("Error:", error);
+                        console.log("Error:", error);
                     }
                 });                       
             }
         });
     });
-   </script>
 
-   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const sidebarLinks = document.querySelectorAll('.sidebar-link'); // All sidebar links
-        const modal2 = new bootstrap.Modal(document.getElementById('basicModal2')); // Modal instance
-        const okButton = document.getElementById('discard'); // OK button in modal
-        const cancelButton = document.getElementById('canceBlutton'); // Cancel button in modal
-        let redirectUrl = ''; // Store the URL to redirect
-    
-        // Add click event listener to each sidebar link
-        sidebarLinks.forEach(link => {
-            link.addEventListener('click', function (event) {
-                event.preventDefault(); // Prevent default navigation
-                redirectUrl = link.getAttribute('data-link'); // Get the URL from data-link
-                modal2.show(); // Show the modal
+   // Sidebar navigation with change detection
+   document.addEventListener('DOMContentLoaded', function () {
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        const modal2 = new bootstrap.Modal(document.getElementById('basicModal2'));
+        const okButton = document.getElementById('discard');
+        const cancelButton = document.getElementById('canceBlutton');
+        let redirectUrl = '';
+
+        // Also add change detection for any other interactions
+        const additionalTriggers = [
+            '#flexSwitchCheckChecked',
+            '#toggleButton',
+            '.color-block',
+            '.range-point',
+            '.range-point-fav div',
+            '.stripBtn'
+        ];
+
+        additionalTriggers.forEach(selector => {
+            document.querySelectorAll(selector).forEach(element => {
+                element.addEventListener('click', markChanges);
+                element.addEventListener('change', markChanges);
             });
         });
-    
-        // Handle OK button click
+
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                redirectUrl = link.getAttribute('data-link');
+                
+                // Check if there are changes
+                if (hasChanges) {
+                    modal2.show();
+                } else {
+                    window.location.href = redirectUrl;
+                }
+            });
+        });
+
         okButton.addEventListener('click', function () {
             if (redirectUrl) {
-                window.location.href = redirectUrl; // Redirect to the stored URL
+                hasChanges = false;
+                window.location.href = redirectUrl;
             }
         });
-    
-        // Handle Cancel button click
+
         cancelButton.addEventListener('click', function () {
-            modal2.hide(); // Simply close the modal without redirection
+            modal2.hide();
+            redirectUrl = '';
+        });
+
+        // Browser navigation warning
+        window.addEventListener('beforeunload', function (e) {
+            if (hasChanges) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+                return e.returnValue;
+            }
         });
     });
-  </script>
-  <script>
-    // Assign the logout URL from Django's URL template tag
+
+    // Logout handling
     var logoutUrl = "{% url 'logout' %}";
-    //console.log("Logout URL:", logoutUrl);
   
-    // Example: Use sendBeacon when the window unloads
     window.addEventListener('unload', function() {
         localStorage.setItem('logoutUser',  "True");
-        //window.location.href = logoutUrl;
-      navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
-      
+        navigator.sendBeacon(logoutUrl, new Blob([], { type: 'application/json' }));
     });
   </script>
 </body>
